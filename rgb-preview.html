@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>氛圍燈 RGB 預覽</title>
+<meta name="description" content="貼上 BimmerCode 氛圍燈的 R G B byte（如 1E 90 FE），即時顯示色塊並提醒 FF 問題">
+<style>
+  /* Layout: paste box on top, swatch grid below; reverse picker at the bottom. Shares the BMW step-card look. */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5;
+    --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff;
+    --danger:#c62828; --danger-bg:#fbe9e9;
+    --cabin:#0b0d10; --cabin-fg:#e7ebf0; --cabin-muted:#8d97a4;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f;
+    --cabin:#07080a;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f;
+    --cabin:#07080a;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0}
+  .wrap{max-width:900px;margin:0 auto;padding-block:1.25rem 2rem;padding-left:16px;padding-right:16px}
+  .top{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  h1{font-size:1.5rem;margin:0;font-weight:600;text-wrap:balance;flex:1 1 auto}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--muted);padding:.3rem .7rem;cursor:pointer}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .lede{color:var(--muted);margin:.3rem 0 1rem;max-width:65ch}
+  label.h{font-weight:600;font-size:.9rem;display:block;margin-bottom:.3rem}
+  textarea{width:100%;min-height:14rem;font-family:var(--font-mono);font-size:.95rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);resize:vertical}
+  .hint{color:var(--muted);font-size:.8rem;margin:.3rem 0 0}
+  .bgsw{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:1rem 0 .5rem;font-size:.85rem;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}
+  .grid.cabin{background:var(--cabin);padding:1rem;border-radius:14px;gap:1.2rem .8rem}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+  .sw{height:96px;background:var(--c)}
+  /* cabin: no card, a thin LED strip with its light washing onto the dark trim below */
+  .cabin .tile{background:transparent;border-color:transparent;overflow:visible}
+  .cabin .sw{position:relative;height:70px;background:radial-gradient(50% 100% at 50% 8px,color-mix(in srgb,var(--c) 42%,transparent) 0%,color-mix(in srgb,var(--c) 12%,transparent) 50%,transparent 100%)}
+  .cabin .sw::before{content:"";position:absolute;left:6%;right:6%;top:8px;height:5px;border-radius:999px;background:var(--c);box-shadow:0 0 6px 1px var(--c),0 0 22px 6px color-mix(in srgb,var(--c) 55%,transparent)}
+  .cabin .meta{padding-top:.1rem}
+  .cabin .name{color:var(--cabin-fg)}
+  .cabin .val{color:var(--cabin-muted)}
+  .grp{grid-column:1/-1;font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-top:.4rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+  .cabin .grp{color:var(--cabin-muted);border-color:color-mix(in srgb,var(--cabin-muted) 30%,transparent)}
+  .meta{padding:.5rem .7rem .6rem}
+  .name{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
+  .val{font-family:var(--font-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .warn{display:inline-block;margin-top:.3rem;font-size:.72rem;font-weight:700;color:var(--danger);background:var(--danger-bg);border-radius:999px;padding:.1rem .5rem}
+  .bad{padding:.8rem;color:var(--danger);font-size:.85rem}
+  .empty{color:var(--muted);font-size:.9rem;padding:1rem 0}
+  h2{font-size:1.05rem;margin:2rem 0 .5rem}
+  .pick{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  .pick input[type=color]{width:64px;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px}
+  .out{font-family:var(--font-mono);font-size:1.1rem;background:var(--surface-2);padding:.3rem .6rem;border-radius:6px}
+  .btn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:.35rem .8rem;cursor:pointer}
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:0 0 1.2rem}
+  .info .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;min-width:0}
+  .info h3{font-size:.92rem;margin:0 0 .4rem}
+  .info ol,.info ul{margin:0;padding-left:1.2rem;font-size:.88rem}
+  .info li{margin:.2rem 0}
+  .chips{display:grid;grid-template-columns:repeat(2,max-content);gap:.4rem .6rem;font-size:.85rem}
+  .chips .chip{justify-self:start}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;padding:.12rem .55rem .12rem .3rem;background:var(--surface-2)}
+  .dot{width:.85rem;height:.85rem;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 25%,transparent)}
+  .note{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.7rem .9rem;margin-top:1.5rem;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>氛圍燈 RGB 預覽</h1>
+    <span class="toggle" role="group" aria-label="theme">
+      <button id="t-light" aria-pressed="true">☀</button>
+      <button id="t-dark" aria-pressed="false">☾</button>
+    </span>
+  </div>
+  <p class="lede">貼上 BimmerCode 的 R G B 值，每行一個顏色，下面即時顯示色塊。前面可以加名稱，例如「天藍 87 CE EB」。</p>
+
+  <div class="info">
+    <div class="box">
+      <h3>可以調的三個區域</h3>
+      <ol>
+        <li><b>車門＋儀表板＋中控台</b>：門板、儀表板、中控台兩側的燈條（社群資料寫這區也包含車頂）</li>
+        <li><b>腳踏空間</b></li>
+        <li><b>車頂中控面板</b>：兩顆白色閱讀燈中間那顆小氛圍燈，往下照中控台。左右兩顆閱讀燈本身不會變色</li>
+      </ol>
+      <p class="hint">每個顏色三區都可以填不同的值。各色的 byte 位置見氛圍燈步驟卡。</p>
+    </div>
+    <div class="box">
+      <h3>原廠選單的 11 個選項</h3>
+      <div class="chips"><span class="chip"><span class="dot" style="background:#FF9B56"></span>古銅</span><span class="chip"><span class="dot" style="background:#FF9B56"></span><span class="dot" style="background:#FFFFFF"></span>古銅＋白</span><span class="chip"><span class="dot" style="background:#FF5F14"></span>橙</span><span class="chip"><span class="dot" style="background:#FF5F14"></span><span class="dot" style="background:#FFFFFF"></span>橙＋白</span><span class="chip"><span class="dot" style="background:#0050FF"></span>藍</span><span class="chip"><span class="dot" style="background:#0050FF"></span><span class="dot" style="background:#FFFFFF"></span>藍＋白</span><span class="chip"><span class="dot" style="background:#58FF96"></span>綠</span><span class="chip"><span class="dot" style="background:#58FF96"></span><span class="dot" style="background:#FFFFFF"></span>綠＋白</span><span class="chip"><span class="dot" style="background:#B76DFF"></span>紫</span><span class="chip"><span class="dot" style="background:#B76DFF"></span><span class="dot" style="background:#FFFFFF"></span>紫＋白</span><span class="chip"><span class="dot" style="background:#FFFFFF"></span>白</span></div>
+      <p class="hint">左欄單色、右欄同色加白。選項是用 6 個基本色組出來的，色點是車上估算色。<b>雙色選項</b>是其中一些區域亮主色、其他區域亮白色，但哪幾區亮白我還沒查證，最快是在車上選「橙＋白」實際看。順序依社群整理，實際以車上為準。<b>注意</b>：BimmerCode 的 22-07 以後選項提到選單有「象牙白」，這份 11 項裡沒有，代表你 07/2024 的選單可能跟這份不同，請以車上為準。</p>
+    </div>
+    <div class="box">
+      <h3>改色後車機選單會怎樣</h3>
+      <ul>
+        <li>選項<b>數量和名稱不變</b>，只是亮出來的顏色換成你設的。</li>
+        <li><b>改「白」會牽動所有「X＋白」</b>；改「橙」，「橙」和「橙＋白」都會變。</li>
+        <li>選單上的預覽色塊可能還是原廠色，未確認，改完上車看。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="bc13">BimmerCode 的 13 色（22-07 以後版本）</h2>
+  <div class="info" style="grid-template-columns:1fr">
+    <div class="box">
+      <ul>
+        <li><b>這是什麼</b>：BimmerCode 一般選單裡的兩個選項，用下拉選單選 13 色之一，不用填數字。</li>
+        <li><b>「氛圍燈顏色（22-07 以後）」</b>：把 iDrive 選單「象牙白」那一格換色。車內上半部、下半部分開設（下半部是另一個選項「bottom」）。</li>
+        <li><b>「氛圍燈顏色 contour」</b>：把選單「古銅」那一格的車內上半部換色。</li>
+        <li><b>要買斷完整版</b>才能寫入（約 NT$1,490，一次付清）；免費版只能看選項。</li>
+        <li>選單名稱不變，選「象牙白」或「古銅」時亮換上去的顏色。官方沒寫上半部、下半部各是哪些燈。</li>
+      </ul>
+      <p class="hint">色塊是依顏色名稱畫的示意（色輪每 30° 一色），官方沒有公開這 13 色的實際數值，車上看起來可能不同。</p>
+    </div>
+  </div>
+  <div class="grid cabin" style="margin-bottom:1.5rem"><div class="tile"><div class="sw" style="--c:#FFF1D6"></div><div class="meta"><div class="name">象牙白</div><div class="val">App 裡顯示：Ivory</div></div></div><div class="tile"><div class="sw" style="--c:#FF0000"></div><div class="meta"><div class="name">紅</div><div class="val">App 裡顯示：Red</div></div></div><div class="tile"><div class="sw" style="--c:#FF8000"></div><div class="meta"><div class="name">橙</div><div class="val">App 裡顯示：Orange</div></div></div><div class="tile"><div class="sw" style="--c:#FFFF00"></div><div class="meta"><div class="name">黃</div><div class="val">App 裡顯示：Yellow</div></div></div><div class="tile"><div class="sw" style="--c:#80FF00"></div><div class="meta"><div class="name">黃綠</div><div class="val">App 裡顯示：Yellow-green</div></div></div><div class="tile"><div class="sw" style="--c:#00FF00"></div><div class="meta"><div class="name">綠</div><div class="val">App 裡顯示：Green</div></div></div><div class="tile"><div class="sw" style="--c:#00FF80"></div><div class="meta"><div class="name">綠青</div><div class="val">App 裡顯示：Green-cyan</div></div></div><div class="tile"><div class="sw" style="--c:#00FFFF"></div><div class="meta"><div class="name">青</div><div class="val">App 裡顯示：Cyan</div></div></div><div class="tile"><div class="sw" style="--c:#0080FF"></div><div class="meta"><div class="name">青藍</div><div class="val">App 裡顯示：Cyan-blue</div></div></div><div class="tile"><div class="sw" style="--c:#0000FF"></div><div class="meta"><div class="name">藍</div><div class="val">App 裡顯示：Blue</div></div></div><div class="tile"><div class="sw" style="--c:#8000FF"></div><div class="meta"><div class="name">藍紫</div><div class="val">App 裡顯示：Blue-magenta</div></div></div><div class="tile"><div class="sw" style="--c:#FF00FF"></div><div class="meta"><div class="name">洋紅</div><div class="val">App 裡顯示：Magenta</div></div></div><div class="tile"><div class="sw" style="--c:#FF0080"></div><div class="meta"><div class="name">洋紅紅</div><div class="val">App 裡顯示：Magenta-red</div></div></div></div>
+
+  <label class="h" for="in">R G B 值</label>
+  <textarea id="in" spellcheck="false">-- 原廠色（社群提供）
+白 90 E0 90
+古銅 D7 6E 14
+橙 93 1A 01
+藍 00 20 FE
+綠 10 FE 32
+紫 78 3C FE
+-- 藍色系（已依原廠白校正）
+純藍 00 00 FE
+寶藍 12 4A FE
+道奇藍 03 6E FE
+天藍 40 FE DC
+淺藍 63 FE BC
+冰藍 0D D0 FE
+深藍 00 00 80
+-- 淺藍色系（已校正）
+晴空藍 00 CE FE
+水藍 15 E8 FE
+淡天藍 40 FE FD
+嬰兒藍 41 FE E4
+粉藍 5F FE AD
+冰川藍 45 FE A5
+矢車菊藍 26 8C FE
+淺鋼藍 80 FE D8
+長春花藍 99 EF FE
+-- 藍綠色系（已校正）
+青色 00 FE A3
+土耳其藍 0B FE 8A
+湖水綠 23 FE 6C
+藍綠 00 FE 84
+深藍綠 00 7F 42
+薄荷綠 00 FE 23
+-- 更多藍綠色（已校正）
+蘇打藍 17 FE AC
+暗土耳其藍 00 FE A9
+蒂芬尼藍 34 FE 96
+碧綠 08 FE 8A
+海藍綠 05 FE 93
+中碧藍綠 24 FE 6C
+海沫綠 4A FE 70
+翡翠綠 17 FE 35
+青瓷綠 59 FE 5D
+-- 其他常見色（已校正）
+紅 FE 00 00
+粉紅 FE 14 37
+洋紅 FE 00 FE
+深紫 37 00 FE
+琥珀／橘 FE 2E 00
+黃 FE AC 00
+-- 白色系（已校正）
+暖白 F3 FE 5B
+柔白 C8 FE 7D
+冷白 8E FE C5
+月光白 97 FE BB
+-- 暖色系（已校正）
+香檳金 BE FE 7E
+金色 FE DA 00
+檸檬黃 B4 FE 0E
+蜂蜜橘 FE 97 06
+夕陽橘 FE 4D 0C
+珊瑚 FE 54 14
+鮭魚粉 FE 59 2D
+酒紅（深色） 6E 02 0B
+玫瑰紅 FE 0A 28
+櫻花粉 FE BB 8E
+-- 紫色系（已校正）
+薰衣草紫 A4 73 FE
+紫羅蘭 46 00 FE
+靛藍 12 00 FE
+丁香紫 FE F7 FE
+桃紅 FE 05 9D
+-- 綠色系（已校正）
+萊姆綠 55 FE 00
+螢光綠 07 FE 01
+草綠 22 FE 00
+森林綠（深色） 03 41 03
+橄欖綠 84 FE 0B</textarea>
+  <p class="hint">以 <code>--</code> 開頭的行是分組標題。接受 <code>1E 90 FE</code>、<code>1E90FE</code>、<code>#1E90FE</code>、<code>1E,90,FE</code>。含 <code>FF</code> 會標紅提醒（FF 會讓閱讀燈不亮，要改 FE）。</p>
+
+  <div class="bgsw">
+    <span>背景：</span>
+    <span class="toggle" role="group" aria-label="background">
+      <button id="b-page" aria-pressed="false">一般</button>
+      <button id="b-cabin" aria-pressed="true">暗車廂</button>
+    </span>
+    <span>顯示：</span>
+    <span class="toggle" role="group" aria-label="mode">
+      <button id="m-est" aria-pressed="true">車上估算</button>
+      <button id="m-raw" aria-pressed="false">原始值</button>
+    </span>
+    <button class="btn" id="reset">還原預設清單</button>
+  </div>
+  <p class="hint" id="modehint"></p>
+  <div id="grid" class="grid cabin" aria-live="polite"></div>
+
+  <h2>反查：挑顏色 → 得到 byte</h2>
+  <div class="pick">
+    <input type="color" id="picker" value="#1e90ff" aria-label="挑顏色">
+    <span class="out" id="pout">1E 90 FE</span>
+    <button class="btn" id="copy">複製</button>
+    <button class="btn" id="add">加到上面</button>
+    <span class="hint" id="cmsg" style="margin:0"></span>
+  </div>
+  <p class="hint">挑你想在車上看到的顏色，得到的是<b>依原廠白色校正過</b>的 byte（最亮的那一色設到 FE，FF 已避開）。亮度可以在車上的氛圍燈亮度設定調。</p>
+
+  <div class="note"><b>「車上估算」怎麼算的</b>：BimmerCode 的數值是送給紅、綠、藍三顆 LED 的驅動量，不是螢幕色。原廠「白」是 <code>90 E0 90</code>，代表綠色要開得比紅、藍強很多才會看起來是白。這裡以這組白色當基準，換算每個值在車上大概的樣子，再轉成螢幕顏色。這是估算：假設原廠白在車上是正白、LED 亮度跟數值成正比；不同區域的燈條、你的眼睛和螢幕都會有差，決定前請上車實際看過。</div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, $=function(i){return document.getElementById(i)};
+  function press(on,off){on.setAttribute('aria-pressed','true');off.setAttribute('aria-pressed','false')}
+  function setTheme(t){root.setAttribute('data-theme',t);press(t==='light'?$('t-light'):$('t-dark'),t==='light'?$('t-dark'):$('t-light'));try{localStorage.setItem('rgb.theme',t)}catch(e){}}
+  $('t-light').onclick=function(){setTheme('light')};$('t-dark').onclick=function(){setTheme('dark')};
+  var T='light';try{T=localStorage.getItem('rgb.theme')||'light'}catch(e){}setTheme(T);
+
+  var grid=$('grid'), inp=$('in'), DEF=inp.value, KEY='rgb.input.v5';
+  try{var saved=localStorage.getItem(KEY);if(saved)inp.value=saved}catch(e){}
+
+  function parse(line){
+    var m=line.match(/#?([0-9a-fA-F]{2})[\s,:\/-]*([0-9a-fA-F]{2})[\s,:\/-]*([0-9a-fA-F]{2})\s*$/);
+    if(!m) return null;
+    var name=line.slice(0,m.index).replace(/[\s:：=,-]+$/,'').trim();
+    var b=[m[1],m[2],m[3]].map(function(x){return x.toUpperCase()});
+    return {name:name,b:b};
+  }
+  var W=[0x90,0xE0,0x90], mode='est';
+  function enc(x){return x<=0.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-0.055}
+  function dec(x){return x<=0.04045?x/12.92:Math.pow((x+0.055)/1.055,2.4)}
+  function h2(n){return ('0'+Math.max(0,Math.min(255,Math.round(n))).toString(16)).slice(-2).toUpperCase()}
+  function est(b){
+    var l=b.map(function(x,i){return parseInt(x,16)/W[i]}), m=Math.max.apply(null,l);
+    if(m>1) l=l.map(function(x){return x/m});
+    return '#'+l.map(function(x){return h2(enc(x)*255)}).join('');
+  }
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function render(){
+    grid.textContent='';
+    var lines=inp.value.split(/\r?\n/).filter(function(l){return l.trim()});
+    if(!lines.length){grid.appendChild(el('div','empty','貼上一行 R G B 值，例如 1E 90 FE'));return}
+    lines.forEach(function(l){
+      var hm=l.trim().match(/^--\s*(.*)$/);
+      if(hm){grid.appendChild(el('div','grp',hm[1]));return}
+      var p=parse(l.trim()), t=el('div','tile');
+      if(!p){t.appendChild(el('div','bad','看不懂這行：'+l.trim()+'（需要 3 組兩位 16 進位數字）'));grid.appendChild(t);return}
+      var raw='#'+p.b.join(''), hex=mode==='est'?est(p.b):raw, sw=el('div','sw');
+      sw.style.setProperty('--c',hex);
+      var meta=el('div','meta');
+      meta.appendChild(el('div','name',p.name||'（未命名）'));
+      meta.appendChild(el('div','val',p.b.join(' ')+(mode==='est'?'  → 螢幕 '+hex:'')));
+      if(p.b.indexOf('FF')>=0) meta.appendChild(el('span','warn','含 FF → 改成 '+p.b.map(function(x){return x==='FF'?'FE':x}).join(' ')));
+      t.appendChild(sw);t.appendChild(meta);grid.appendChild(t);
+    });
+  }
+  inp.addEventListener('input',function(){render();try{localStorage.setItem(KEY,inp.value)}catch(e){}});
+  render();
+  $('reset').onclick=function(){inp.value=DEF;inp.dispatchEvent(new Event('input'))};
+
+  function setMode(m){mode=m;press(m==='est'?$('m-est'):$('m-raw'),m==='est'?$('m-raw'):$('m-est'));
+    $('modehint').textContent=m==='est'?'車上估算：以原廠白（90 E0 90）校正，模擬在車上看到的顏色。':'原始值：直接把數值當螢幕色顯示，跟車上看起來會不一樣。';
+    render();try{localStorage.setItem('rgb.mode',m)}catch(e){}}
+  $('m-est').onclick=function(){setMode('est')};$('m-raw').onclick=function(){setMode('raw')};
+  var M='est';try{M=localStorage.getItem('rgb.mode')||'est'}catch(e){}setMode(M);
+
+  $('b-page').onclick=function(){grid.classList.remove('cabin');press($('b-page'),$('b-cabin'))};
+  $('b-cabin').onclick=function(){grid.classList.add('cabin');press($('b-cabin'),$('b-page'))};
+
+  function pickVal(){
+    var h=$('picker').value.slice(1), d=[0,2,4].map(function(i,k){return dec(parseInt(h.substr(i,2),16)/255)*W[k]}), m=Math.max.apply(null,d);
+    if(m<=0) return '00 00 00';
+    return d.map(function(x){return h2(x*254/m)}).join(' ');
+  }
+  $('pout').textContent=pickVal();
+  $('picker').addEventListener('input',function(){$('pout').textContent=pickVal();$('cmsg').textContent=''});
+  $('copy').onclick=function(){
+    var v=pickVal();
+    try{navigator.clipboard.writeText(v).then(function(){$('cmsg').textContent='已複製'},function(){sel()})}catch(e){sel()}
+    function sel(){var r=document.createRange();r.selectNodeContents($('pout'));var s=getSelection();s.removeAllRanges();s.addRange(r);$('cmsg').textContent='已選取，按 ⌘C 複製'}
+  };
+  $('add').onclick=function(){inp.value=inp.value.replace(/\s*$/,'')+'\n'+pickVal();inp.dispatchEvent(new Event('input'))};
+})();
+</script>
+
+</body>
+</html>

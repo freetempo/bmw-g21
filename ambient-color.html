@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>氛圍燈改色 步驟卡</title>
+<meta name="description" content="BMW G21 用 BimmerCode 改自訂氛圍燈顏色：免 root、原理、Expert Mode 流程、byte 對應與轉接頭購買">
+<style>
+  /* Layout: single-column reference, sticky toolbar, numbered step cards, mono data blocks — shared look with the ID7 root step card */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5;
+    --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff;
+    --danger:#c62828; --danger-bg:#fbe9e9; --danger-line:#e8b4b4;
+    --warn:#9a6400; --warn-bg:#fbf1dc; --warn-line:#e7cf9a;
+    --ok:#2e7d32; --ok-bg:#e6f2e6;
+    --term-bg:#0d1117; --term-fg:#e6edf3; --term-accent:#6ab0ff; --term-dim:#8b949e;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f; --danger-line:#5a2d30;
+    --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --ok:#6cc070; --ok-bg:#1c2b1d;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f; --danger-line:#5a2d30;
+    --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --ok:#6cc070; --ok-bg:#1c2b1d;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+  #app[data-lang="zh"] .en{display:none}
+  #app[data-lang="en"] .zh{display:none}
+  .wrap{max-width:860px;margin:0 auto;padding-block:1.5rem;padding-left:16px;padding-right:16px}
+
+  .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:.75rem;padding:.6rem 16px;flex-wrap:wrap}
+  .brand{font-weight:600;letter-spacing:.01em;font-size:.95rem;display:flex;align-items:center;gap:.5rem;min-width:0}
+  .brand .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--accent);flex:none}
+  .spacer{flex:1 1 auto}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--muted);padding:.3rem .7rem;cursor:pointer;line-height:1.4}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  .toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .4rem;text-wrap:balance;font-weight:600}
+  h2{font-size:1.15rem;margin:2.2rem 0 .8rem;padding-top:.3rem;display:flex;align-items:center;gap:.5rem;text-wrap:balance}
+  h2 .idx{font-family:var(--font-mono);font-size:.8rem;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:.1rem .45rem;flex:none}
+  .lede{color:var(--muted);font-size:1rem;margin:0 0 1rem}
+  p{margin:.5rem 0}
+  a{color:var(--accent)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+  .muted{color:var(--muted)}
+  small{font-size:.8rem}
+
+  .callout{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:.8rem 1rem;margin:1rem 0;background:var(--surface)}
+  .callout.danger{border-color:var(--danger-line);border-left-color:var(--danger);background:var(--danger-bg)}
+  .callout.warn{border-color:var(--warn-line);border-left-color:var(--warn);background:var(--warn-bg)}
+  .callout.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+  .callout .tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .tag.danger{color:var(--danger)} .tag.warn{color:var(--warn)} .tag.ok{color:var(--ok)} .tag.accent{color:var(--accent)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0}
+  .card.risky{border-left:4px solid var(--warn)}
+  .card h3{margin:.1rem 0 .5rem;font-size:1.02rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .pill{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:.12rem .45rem;border-radius:999px;flex:none}
+  .pill.safe{background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+  .pill.must{background:var(--warn);color:#1a1205}
+  .pill.accent{background:var(--accent);color:var(--accent-fg)}
+
+  ul.check{list-style:none;padding:0;margin:.4rem 0}
+  ul.check li{display:flex;gap:.6rem;align-items:flex-start;padding:.4rem 0;border-bottom:1px dashed var(--line)}
+  ul.check li:last-child{border-bottom:0}
+  ul.check input{margin-top:.28rem;width:1.05rem;height:1.05rem;accent-color:var(--accent);flex:none}
+  ul.check label{min-width:0}
+
+  .path{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:.75rem .9rem;margin:.6rem 0;overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.9;border:1px solid #263040}
+  .path .s{color:var(--term-dim)}
+  .path b{color:#ffd37a;font-weight:600}
+  .path .a{color:var(--term-accent)}
+
+  .tablewrap{overflow-x:auto;margin:.8rem 0;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  .grp{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:1rem 0 .2rem}
+  ol.phone{margin:.4rem 0;padding-left:1.3rem}
+  ol.phone li{margin:.3rem 0}
+  ul.dont{margin:.3rem 0 0;padding-left:1.1rem}
+  ul.dont li{margin:.3rem 0}
+  th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface-2);font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .swatch{display:inline-block;width:1rem;height:1rem;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:.4rem}
+
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+  footer{color:var(--muted);font-size:.82rem;margin-top:2rem}
+  footer a{color:var(--muted)}
+  .srclist{margin:.4rem 0;padding-left:1.1rem}
+  .srclist li{margin:.2rem 0}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="app" data-lang="zh">
+  <div class="bar">
+    <div class="bar-in">
+      <span class="brand"><span class="dot"></span><span class="zh">BMW G21 · 氛圍燈改色（免 root）</span><span class="en">BMW G21 · Ambient Color (no root)</span></span>
+      <span class="spacer"></span>
+      <span class="toggle" role="group" aria-label="language">
+        <button id="zh" aria-pressed="true">中文</button>
+        <button id="en" aria-pressed="false">EN</button>
+      </span>
+      <span class="toggle" role="group" aria-label="theme">
+        <button id="t-light" aria-pressed="true">☀</button>
+        <button id="t-dark" aria-pressed="false">☾</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h1><span class="zh">自訂氛圍燈顏色 · BimmerCode 步驟卡</span><span class="en">Custom Ambient Color — BimmerCode Step Card</span></h1>
+    <p class="lede">
+      <span class="zh">BMW 320i Touring 2022（G21）· <b>不用 root、不刷主機、可還原</b>。改的是車身控制器的 coding，不碰 iDrive 主機。</span>
+      <span class="en">BMW 320i Touring 2022 (G21) · <b>no root, no head-unit flashing, reversible</b>. This edits the body controller's coding, not the iDrive head unit.</span>
+    </p>
+
+    <div class="callout warn">
+      <div class="tag warn zh">你的軟體 07/2024：先試內建選項</div>
+      <div class="tag warn en">Your software 07/2024: try the built-in option first</div>
+      <p class="zh" style="margin:0">BimmerCode 官方清單有一個給 <b>I-level 22-07 以後</b>版本的選項：把 iDrive 顏色選單裡「<b>象牙白</b>」或「<b>古銅</b>」那一格，換成另一個顏色。選單名稱不變，選它時就亮換上去的顏色；可換成 13 色之一（象牙白、紅、橙、黃、黃綠、綠、綠青、青、青藍、藍、藍紫、洋紅、洋紅紅），車內上半部、下半部可分開設。這是一般選單用點選的，<b>不用 Expert 模式改數字</b>（不管用這個選項還是 Expert 模式，寫入都要先買斷完整版；Expert 模式包含在裡面，不用另外加錢）。你的 07/2024 適用。下面的 Expert 改 byte 做法可以設任意 RGB，但是社群依較舊版本整理的，你的色彩表可能不同；要做先對照 byte 3–5 是不是 <code>90 E0 90</code>。</p>
+      <p class="en" style="margin:0">BimmerCode's official list has an "Ambient lighting color" option for <b>I-level 22-07 and later</b> (upper and bottom separately) with 13 built-in colors — <b>no Expert mode</b>. Your 07/2024 qualifies. The Expert byte method below comes from older-software community guides; your table may differ. For arbitrary RGB, first check bytes 3–5 read <code>90 E0 90</code>.</p>
+    </div>
+
+    <div class="callout ok">
+      <div class="tag ok zh">為什麼選這條</div>
+      <div class="tag ok en">Why this route</div>
+      <p class="zh" style="margin:0">只想把氛圍燈改成自己要的顏色的話，<b>這條就夠了</b>——不用碰前面 root／刷機那整套（不會變磚、不掉數位鑰匙）。root 路線留給你真的想要車機 app 時再做。</p>
+      <p class="en" style="margin:0">If all you want is custom ambient colors, <b>this is enough</b> — none of the root/flash process (no brick risk, no lost digital key). Save the root route for when you actually want head-unit apps.</p>
+    </div>
+
+    <!-- PRINCIPLE -->
+    <h2><span class="idx">原理</span><span class="zh">改碼在做什麼</span><span class="en">What coding does</span></h2>
+    <div class="card">
+      <p class="zh" style="margin-top:0"><b>Coding（改碼）＝ 改控制單元裡存的參數值，韌體不動</b>；跟 root 那種「刷韌體」是兩回事。</p>
+      <p class="en" style="margin-top:0"><b>Coding = change parameter values stored in a control unit; the firmware is untouched</b> — different from the root route, which flashes firmware.</p>
+      <p class="zh" style="margin-bottom:0">氛圍燈顏色存在一張可編輯的<b>色彩資料表</b>裡。社群原帖列出可改的有 <b>6 個基本色：白、古銅、橙、藍、綠、紫</b>；原廠選單的 11 個選項（古銅、古銅＋白、橙、橙＋白…白）都是用這 6 色組出來的。這裡不是去叫出隱藏選單，而是<b>把這幾格改寫成你要的任意 RGB</b>。改完選單上的名稱不變，只是每一格背後換成你設的顏色。coding 只能改韌體看得懂的參數，<b>不能無中生有加硬體</b>，所以車要有氛圍燈硬體才有得改。</p>
+      <p class="en" style="margin-bottom:0">The color lives in an editable <b>color-library</b> table. The community guide lists <b>6 base colors: white, bronze, orange, blue, green, lilac</b>; the 11 stock menu presets (bronze, bronze + white, orange, orange + white … white) are combinations of these. You're not unlocking a hidden menu — you <b>rewrite those slots to any RGB you want</b>. Menu names stay the same, now pointing at your values. Coding only edits parameters the firmware understands; it <b>can't add hardware</b>, so the car must already have the ambient-light hardware.</p>
+    </div>
+
+    <!-- PREP -->
+    <h2><span class="idx">A</span><span class="zh">先備齊</span><span class="en">Prepare</span></h2>
+    <div class="card">
+      <ul class="check" id="prep">
+        <li><input type="checkbox" id="p1"><label for="p1"><b>BimmerCode</b><span class="zh"> App（iOS/Android，完整功能要付費）</span><span class="en"> app (iOS/Android; full features are paid)</span></label></li>
+        <li><input type="checkbox" id="p2"><label for="p2"><b><span class="zh">相容轉接頭</span><span class="en">A compatible adapter</span></b><span class="zh"> — 你的組合：<b>有線 ENET 線 + 綠聯 US236</b>（USB-C 轉網路孔）。其他選擇見 §C；<b>別用便宜 ELM327 山寨頭</b></span><span class="en"> — your setup: <b>wired ENET cable + UGREEN US236</b> (USB-C → Ethernet). Alternatives in §C; <b>not a cheap ELM327 clone</b></span></label></li>
+        <li><input type="checkbox" id="p3"><label for="p3"><span class="zh">確認車有氛圍燈硬體（選單有「車內照明 → 顏色」就有）</span><span class="en">Confirm the car has ambient hardware (menu shows "Interior lighting → Color")</span></label></li>
+        <li><input type="checkbox" id="p4"><label for="p4"><span class="zh">想好要設的顏色與 hex 值（3 區可各自設）</span><span class="en">Decide your colors + hex values (3 zones can differ)</span></label></li>
+      </ul>
+    </div>
+
+    <!-- STEPS -->
+    <h2><span class="idx">B</span><span class="zh">步驟</span><span class="en">Steps</span></h2>
+
+    <div class="card">
+      <h3><span class="zh">1 · 連上車</span><span class="en">1 · Connect</span></h3>
+      <div class="grp zh">手機設定</div><div class="grp en">PHONE</div>
+      <ol class="phone zh">
+        <li>開<b>飛航模式</b>，再把 <b>Wi‑Fi、藍牙都關掉</b></li>
+        <li>「自動鎖定」改成「永不」，改完再改回來</li>
+      </ol>
+      <ol class="phone en">
+        <li>Turn on <b>Airplane mode</b>, then make sure <b>Wi‑Fi and Bluetooth are off</b></li>
+        <li>Set Auto-Lock to Never; restore it afterwards</li>
+      </ol>
+      <div class="grp zh">車子與接線</div><div class="grp en">CAR &amp; CABLE</div>
+      <ol class="phone zh" start="3">
+        <li><b>電源開、引擎不發動</b>（不踩煞車按一下啟動鈕）。官方建議引擎不發動；有電瓶充電器就接上</li>
+        <li>ENET 線插駕駛座腳邊的 OBD 孔 → 網路頭接綠聯 US236 → 插 iPhone</li>
+        <li>iPhone「設定 → 乙太網路」，<b>等它拿到 IP 位址</b>，代表線路通了</li>
+      </ol>
+      <ol class="phone en" start="3">
+        <li><b>Ignition on, engine off</b> (press Start without the brake). BimmerCode recommends engine off; connect a battery charger if you have one</li>
+        <li>ENET cable into the OBD port (driver footwell) → RJ45 into UGREEN US236 → iPhone</li>
+        <li>iPhone Settings → Ethernet: <b>wait for an IP address</b> — that means the link is up</li>
+      </ol>
+      <div class="grp zh">App</div><div class="grp en">APP</div>
+      <ol class="phone zh" start="6">
+        <li>BimmerCode 設定裡的連接器類型選 <b>ENET</b></li>
+        <li>主畫面按 <b>Connect</b>；跳出「允許存取區域網路」一定要按<b>允許</b></li>
+      </ol>
+      <ol class="phone en" start="6">
+        <li>In BimmerCode settings, set the adapter type to <b>ENET</b></li>
+        <li>Tap <b>Connect</b>; when asked for <b>Local Network</b> access, tap <b>Allow</b></li>
+      </ol>
+      <p class="muted zh" style="margin-bottom:0"><small>連不上：官方建議鎖車放 15 分鐘以上再試。</small></p>
+      <p class="muted en" style="margin-bottom:0"><small>Can't connect? BimmerCode suggests locking the car for 15+ minutes and retrying.</small></p>
+    </div>
+
+    <div class="card risky">
+      <h3><span class="zh">2 · 備份 coding</span><span class="en">2 · Back up coding</span><span class="pill must zh">別跳過</span><span class="pill must en">don't skip</span></h3>
+      <p class="zh" style="margin-bottom:0">BimmerCode 寫入前會自動保留該模組的備份。動手前確認備份存在——改錯可一鍵還原。</p>
+      <p class="en" style="margin-bottom:0">BimmerCode keeps a backup of each module it writes. Confirm the backup exists before you start — a bad change can be reverted.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">3 · 進 Expert Mode 找到色彩表</span><span class="en">3 · Expert Mode → color table</span></h3>
+      <p class="zh">切到 <b>Expert Mode（專家模式）</b>，照這個路徑：</p>
+      <p class="en">Switch to <b>Expert Mode</b> and follow this path:</p>
+      <div class="path">
+        <div><span class="s">ECU&nbsp;&nbsp;&nbsp;</span> → <b>BDC_BODY3</b></div>
+        <div><span class="s">func&nbsp;&nbsp;</span> → <span class="a">360A</span>/LIC_LCI_COLOR_LIBRARY_DATA</div>
+        <div><span class="s">func&nbsp;&nbsp;</span> → <span class="a">360D</span>/LIC_LCI_COLOR_PROFILES_DATA</div>
+        <div><span class="s">pick&nbsp;&nbsp;</span> → <b>G20G21G26G28G80_Lichpacket_code1</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">4 · 改 byte（三區各三個 byte）</span><span class="en">4 · Edit bytes (3 bytes per zone)</span></h3>
+      <p class="zh"><b>每個選單顏色有自己的 byte 位置</b>。每色分三區，每區 3 個 byte，依序是 R（紅）/ G（綠）/ B（藍）：</p>
+      <p class="en"><b>Each menu color has its own byte positions</b>. Three zones per color, 3 bytes per zone in R / G / B order:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th><span class="zh">選單色</span><span class="en">Menu color</span></th>
+            <th><span class="zh">車門＋儀表板＋中控台</span><span class="en">Doors + dash + console</span></th>
+            <th><span class="zh">腳踏空間</span><span class="en">Footwell</span></th>
+            <th><span class="zh">車頂中控面板</span><span class="en">Overhead console</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span class="zh">白</span><span class="en">White</span></td><td><code>3, 4, 5</code></td><td><code>8, 9, 10</code></td><td><code>13, 14, 15</code></td></tr>
+            <tr><td><span class="zh">古銅</span><span class="en">Bronze</span></td><td><code>18, 19, 20</code></td><td><code>23, 24, 25</code></td><td><code>28, 29, 30</code></td></tr>
+            <tr><td><span class="zh">橙</span><span class="en">Orange</span></td><td><code>33, 34, 35</code></td><td><code>38, 39, 40</code></td><td><code>43, 44, 45</code></td></tr>
+            <tr><td><span class="zh">藍</span><span class="en">Blue</span></td><td><code>48, 49, 50</code></td><td><code>53, 54, 55</code></td><td><code>58, 59, 60</code></td></tr>
+            <tr><td><span class="zh">綠</span><span class="en">Green</span></td><td><code>63, 64, 65</code></td><td><code>68, 69, 70</code></td><td><code>73, 74, 75</code></td></tr>
+            <tr><td><span class="zh">紫</span><span class="en">Lilac</span></td><td><code>78, 79, 80</code></td><td><code>83, 84, 85</code></td><td><code>88, 89, 90</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted zh"><small>「車頂中控面板」是兩顆白色閱讀燈中間那顆往下照中控台的小氛圍燈，左右閱讀燈本身不變色。社群資料寫第一區也包含車頂。</small></p>
+      <p class="muted en"><small>"Overhead console" is the small ambient LED between the two white reading lights, shining down on the center console; the reading lights themselves stay white. Community data says zone 1 also covers the roof.</small></p>
+      <p class="muted zh" style="margin-bottom:0">例：把「古銅」那格改成純紅 <code>#FF0000</code> → byte 18/19/20、23/24/25、28/29/30 都填 <code>FE 00 00</code>（FF 的坑見步驟 5）。三區也可以各填不同色。</p>
+      <p class="muted en" style="margin-bottom:0">E.g. make the "Bronze" slot pure red <code>#FF0000</code> → fill bytes 18/19/20, 23/24/25, 28/29/30 with <code>FE 00 00</code> (FF caveat in step 5). Zones can differ.</p>
+    </div>
+
+    <div class="card risky">
+      <h3><span class="zh">5 · ⚠ 兩個坑</span><span class="en">5 · ⚠ Two gotchas</span><span class="pill must zh">重要</span><span class="pill must en">important</span></h3>
+      <div class="callout warn" style="margin-top:.2rem">
+        <p class="zh" style="margin:0"><b>不要用 <code>FF</code>，改用 <code>FE</code>。</b>系統有個 bug，任何 byte 填 <code>FF</code> 都會讓<b>車頂中控面板那顆氛圍燈整個不亮</b>。<code>FE</code> 跟真正滿值只差一階，肉眼看不出來。所以「滿紅」要寫 <code>FE 00 00</code>。</p>
+        <p class="en" style="margin:0"><b>Never use <code>FF</code>; use <code>FE</code>.</b> A bug means any <code>FF</code> byte <b>kills the overhead-console ambient light entirely</b>. <code>FE</code> is one step off true full and looks identical. So "full red" is <code>FE 00 00</code>.</p>
+      </div>
+      <div class="callout warn" style="margin-bottom:0">
+        <p class="zh" style="margin:0"><b>一次把所有選單顏色全設好再寫入。</b>只要之後回去改/加任何一格，<b>其他所有顏色會跳回預設</b>。</p>
+        <p class="en" style="margin:0"><b>Code all menu colors in one go.</b> If you go back to change or add any one slot later, <b>all the others reset to default</b>.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">6 · 寫入</span><span class="en">6 · Write</span></h3>
+      <p class="zh" style="margin-bottom:0">全部改好後，按 <b>BACK（返回）兩次</b>，再按 <b>CODE</b> 寫入。完成後進車機 <code>CAR → 設定 → 車內照明 → 顏色</code> 逐一確認每格顏色，並確認<b>車頂中控面板那顆氛圍燈還會亮</b>。</p>
+      <p class="en" style="margin-bottom:0">When all are set, press <b>BACK twice</b>, then <b>CODE</b> to write. Afterwards check each slot in <code>CAR → Settings → Interior lighting → Color</code>, and confirm the <b>overhead-console ambient light still works</b>.</p>
+    </div>
+
+    <div class="card risky">
+      <h3><span class="zh">改完後車機選單會怎樣</span><span class="en">What the iDrive menu shows afterwards</span></h3>
+      <ul class="dont zh">
+        <li><b>選項名稱和數量都不變</b>：選單不會多出新顏色，名字也還是「橙」「藍」等原廠名稱，只是實際亮出來的顏色換成你設的。</li>
+        <li><b>選單上的預覽色塊</b>可能還是原廠顏色，我沒查到確定的說法，改完請上車確認。</li>
+        <li><b>雙色選項會一起變</b>：原廠有「橙＋白」這類雙色選項，是用 6 個基本色組出來的。改了「白」，所有「X＋白」選項的白色部分都會一起變；改了「橙」，「橙」和「橙＋白」都會變。</li>
+      </ul>
+      <ul class="dont en">
+        <li><b>Menu names and count stay the same</b>: no new entries; names like "Orange" or "Blue" remain, but light up in your colors.</li>
+        <li><b>Menu preview swatches</b> may still show stock colors — not confirmed; check in the car.</li>
+        <li><b>Two-tone presets change together</b>: presets like "Orange + White" are built from the 6 base colors. Change "White" and every "X + White" preset changes; change "Orange" and both "Orange" and "Orange + White" change.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">7 · 不滿意就還原</span><span class="en">7 · Revert if needed</span><span class="pill safe zh">可還原</span><span class="pill safe en">reversible</span></h3>
+      <p class="zh" style="margin-bottom:0">用步驟 2 的 BimmerCode 備份把 <code>BDC_BODY3</code> 還原即可。這是 coding，不像刷機，還原乾淨。</p>
+      <p class="en" style="margin-bottom:0">Restore <code>BDC_BODY3</code> from the Step-2 BimmerCode backup. This is coding, not flashing — it reverts cleanly.</p>
+    </div>
+
+    <!-- EXAMPLES -->
+    <h2><span class="idx">範例</span><span class="zh">hex 參考值</span><span class="en">Hex reference</span></h2>
+    <p class="muted zh">社群流傳的原廠色數值（記得 FF → FE）。色塊是依原廠白校正後、車上大概看到的顏色：</p>
+    <p class="muted en">Community-reported stock values (remember FF → FE). Swatches show the estimated in-car color, calibrated to stock white:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="zh">顏色</span><span class="en">Color</span></th><th>Hex (R G B)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#FFFFFF"></span><span class="zh">白</span><span class="en">White</span></td><td><code>90 E0 90</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FF9B56"></span><span class="zh">古銅</span><span class="en">Bronze</span></td><td><code>D7 6E 14</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FF5F14"></span><span class="zh">橙</span><span class="en">Orange</span></td><td><code>93 1A 01</code></td></tr>
+          <tr><td><span class="swatch" style="background:#0050FF"></span><span class="zh">藍</span><span class="en">Blue</span></td><td><code>00 20 FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#58FF96"></span><span class="zh">綠</span><span class="en">Green</span></td><td><code>10 FE 32</code></td></tr>
+          <tr><td><span class="swatch" style="background:#B76DFF"></span><span class="zh">紫</span><span class="en">Lilac</span></td><td><code>78 3C FE</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted zh" style="margin-top:.3rem"><small>注意：這些 byte 位置與數值是 G20/G21 社群實測整理，各車軟體版本可能略有差異。動手請以下方「definitive guide」原帖為準，逐步對照。</small></p>
+    <p class="muted en" style="margin-top:.3rem"><small>Note: these byte offsets and values come from the G20/G21 community; software levels can differ slightly. Follow the "definitive guide" thread below step by step.</small></p>
+
+    <h2><span class="idx">色表</span><span class="zh">常見顏色（已校正）</span><span class="en">Common colors (calibrated)</span></h2>
+    <div class="callout warn">
+      <p class="zh" style="margin:0"><b>已依原廠白校正的估算值</b>：BimmerCode 的數值是三顆 LED 的驅動量，不是螢幕色。原廠白是 <code>90 E0 90</code>（綠要開得比紅、藍強才會白），所以把螢幕色碼直接填進去會偏色。下面的值是以原廠白為基準換算的，色塊是預估在車上看到的樣子；仍是估算，決定前請上車看。更多顏色見「氛圍燈 RGB 預覽」頁。</p>
+      <p class="en" style="margin:0"><b>Calibrated estimates</b>: BimmerCode values are LED drive levels, not screen colors. Stock white is <code>90 E0 90</code> (green driven harder to look white), so screen hex codes shift in the car. These values are converted using stock white as the reference; swatches show the estimated in-car look. Still an estimate — check in the car. More colors on the "Ambient RGB Preview" page.</p>
+    </div>
+    <p class="grp zh">藍色系</p><p class="grp en">BLUES</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="zh">顏色</span><span class="en">Color</span></th><th>R G B</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#0000FF"></span><span class="zh">純藍</span><span class="en">Pure blue</span></td><td><code>00 00 FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#4B78FF"></span><span class="zh">寶藍</span><span class="en">Royal blue</span></td><td><code>12 4A FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#1C90FF"></span><span class="zh">道奇藍（亮藍）</span><span class="en">Dodger blue</span></td><td><code>03 6E FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#93E0FF"></span><span class="zh">天藍</span><span class="en">Sky blue</span></td><td><code>40 FE DC</code></td></tr>
+          <tr><td><span class="swatch" style="background:#C0F0FF"></span><span class="zh">淺藍</span><span class="en">Light blue</span></td><td><code>63 FE BC</code></td></tr>
+          <tr><td><span class="swatch" style="background:#40C0FF"></span><span class="zh">冰藍</span><span class="en">Ice blue</span></td><td><code>0D D0 FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#0000F2"></span><span class="zh">深藍（較暗）</span><span class="en">Dark blue (dimmer)</span></td><td><code>00 00 80</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="grp zh">藍綠色系</p><p class="grp en">CYANS &amp; TEALS</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="zh">顏色</span><span class="en">Color</span></th><th>R G B</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#00FFFF"></span><span class="zh">青色</span><span class="en">Cyan</span></td><td><code>00 FE A3</code></td></tr>
+          <tr><td><span class="swatch" style="background:#49FFED"></span><span class="zh">土耳其藍</span><span class="en">Turquoise</span></td><td><code>0B FE 8A</code></td></tr>
+          <tr><td><span class="swatch" style="background:#80FFD4"></span><span class="zh">湖水綠</span><span class="en">Aquamarine</span></td><td><code>23 FE 6C</code></td></tr>
+          <tr><td><span class="swatch" style="background:#00FFE8"></span><span class="zh">藍綠</span><span class="en">Teal</span></td><td><code>00 FE 84</code></td></tr>
+          <tr><td><span class="swatch" style="background:#00C6B4"></span><span class="zh">深藍綠（較暗）</span><span class="en">Dark teal (dimmer)</span></td><td><code>00 7F 42</code></td></tr>
+          <tr><td><span class="swatch" style="background:#00FF80"></span><span class="zh">薄荷綠</span><span class="en">Mint</span></td><td><code>00 FE 23</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="grp zh">其他常見色</p><p class="grp en">OTHERS</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th><span class="zh">顏色</span><span class="en">Color</span></th><th>R G B</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#FF0000"></span><span class="zh">紅</span><span class="en">Red</span></td><td><code>FE 00 00</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FF4080"></span><span class="zh">粉紅</span><span class="en">Pink</span></td><td><code>FE 14 37</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FF00FF"></span><span class="zh">洋紅</span><span class="en">Magenta</span></td><td><code>FE 00 FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#8000FF"></span><span class="zh">深紫</span><span class="en">Purple</span></td><td><code>37 00 FE</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FF6000"></span><span class="zh">琥珀／橘</span><span class="en">Amber</span></td><td><code>FE 2E 00</code></td></tr>
+          <tr><td><span class="swatch" style="background:#FFB000"></span><span class="zh">黃</span><span class="en">Yellow</span></td><td><code>FE AC 00</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ADAPTER -->
+    <h2><span class="idx">C</span><span class="zh">轉接頭怎麼買</span><span class="en">Which adapter</span></h2>
+    <div class="callout ok">
+      <div class="tag ok zh">你的組合（已定）</div>
+      <div class="tag ok en">Your setup (decided)</div>
+      <p class="zh" style="margin:0"><b>iPhone（USB-C）+ BimmerCode + 有線 ENET 線 + 綠聯 US236</b>。BimmerCode 官方手冊支援 USB-C iPhone 接乙太網路轉接頭；有線比 WiFi／藍牙頭快又穩，也不用在車上開 WiFi。</p>
+      <p class="en" style="margin:0"><b>iPhone (USB-C) + BimmerCode + wired ENET cable + UGREEN US236</b>. BimmerCode's manual supports USB-C iPhones with an Ethernet adapter; wired is faster and steadier than WiFi/Bluetooth adapters and opens no WiFi on the car.</p>
+    </div>
+
+    <p class="zh"><b>裝置 × 軟體 × 轉接頭</b> 對照：</p>
+    <p class="en"><b>Device × software × adapter</b>:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th><span class="zh">要做的事</span><span class="en">Task</span></th>
+          <th><span class="zh">裝置 + 軟體</span><span class="en">Device + app</span></th>
+          <th><span class="zh">轉接頭</span><span class="en">Adapter</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td><b><span class="zh">改氛圍燈（你的組合）</span><span class="en">Ambient color (yours)</span></b></td><td>iPhone + BimmerCode</td><td><b><span class="zh">有線 ENET 線 + 綠聯 US236</span><span class="en">wired ENET + UGREEN US236</span></b></td></tr>
+          <tr><td><span class="zh">改氛圍燈（無線替代）</span><span class="en">Ambient (wireless alt.)</span></td><td>iPhone + BimmerCode</td><td><span class="zh">WiFi ENET 頭或 OBDLink CX</span><span class="en">WiFi ENET or OBDLink CX</span></td></tr>
+          <tr><td><span class="zh">改氛圍燈（筆電路線）</span><span class="en">Ambient (laptop)</span></td><td><span class="zh">Windows 筆電 + E-Sys（非 BimmerCode）</span><span class="en">Windows laptop + E-Sys (not BimmerCode)</span></td><td><span class="zh">有線 ENET 線</span><span class="en">wired ENET cable</span></td></tr>
+          <tr><td><span class="zh">Root 刷主機（以後）</span><span class="en">Root flash (later)</span></td><td><span class="zh">Windows 筆電 + 刷機工具</span><span class="en">Windows laptop + flash tool</span></td><td><span class="zh">有線 ENET 線</span><span class="en">wired ENET cable</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted zh"><small>BimmerCode 只有 iOS/Android（及 Apple Silicon Mac）版，<b>Windows 筆電不能跑</b>。USB-C 的 iPhone 可以用有線 ENET 線，中間要接乙太網路轉接頭。</small></p>
+    <p class="muted en"><small>BimmerCode runs on iOS/Android (and Apple-Silicon Mac) only — <b>not Windows</b>. A USB-C iPhone can use the wired ENET cable through an Ethernet adapter.</small></p>
+
+    <div class="callout warn">
+      <div class="tag warn zh">關於 OBDLink CX</div>
+      <div class="tag warn en">About the OBDLink CX</div>
+      <p class="zh" style="margin:0">CX 是官方藍牙頭（BLE、iPhone 可用、有台灣保固），但<b>是藍牙</b>——真實 G 車主回報它<b>偏慢</b>，又貴（約 NT$2,780）。它唯一贏的地方是 CarPlay/Android Auto 裡的 BimmerLink 即時儀表板。<b>只為改氛圍燈，不需要 CX。</b></p>
+      <p class="en" style="margin:0">CX is the official Bluetooth adapter (BLE, iPhone-ok, TW warranty), but it's <b>Bluetooth</b> — real G owners report it's <b>on the slow side</b>, and it's pricey (~NT$2,780). Its only edge is the BimmerLink live dashboard in CarPlay/Android Auto. <b>You don't need CX just for ambient color.</b></p>
+    </div>
+
+    <div class="card">
+      <ul class="check" style="pointer-events:none">
+        <li><span>🛒</span><label><b><span class="zh">哪裡買</span><span class="en">Where</span></b><span class="zh">：蝦皮 / 露天搜「<b>BMW ENET WiFi</b>」，F/G 系列通用，約 <b>NT$400–900</b>。</span><span class="en">: search "<b>BMW ENET WiFi</b>" on Shopee/Ruten. F/G-series, roughly <b>US$13–30</b>.</span></label></li>
+        <li><span>✅</span><label><b><span class="zh">認明</span><span class="en">Look for</span></b><span class="zh">：寫明支援 <b>BimmerCode + G 系列</b>、WiFi ENET（走 ENET/UDS 協定）。</span><span class="en">: states <b>BimmerCode + G-series</b> support, WiFi ENET (ENET/UDS).</span></label></li>
+        <li><span>🔒</span><label><b><span class="zh">資安</span><span class="en">Security</span></b><span class="zh">：這種頭會在車上開一個 WiFi，挑<b>可自訂 WiFi 密碼</b>的，別讓 OBD 口對外全開。用完拔掉。</span><span class="en">: it opens a WiFi on the car — pick one with a <b>settable WiFi password</b> so the OBD port isn't wide open. Unplug when done.</span></label></li>
+        <li><span>⛔</span><label><b><span class="zh">別買</span><span class="en">Avoid</span></b><span class="zh">：便宜的通用 <b>ELM327</b> 山寨頭，以及標「<b>藍牙3.0</b>」的（iPhone 不相容）。</span><span class="en">: cheap generic <b>ELM327</b> clones, and anything marked "<b>Bluetooth 3.0</b>" (not iPhone-compatible).</span></label></li>
+      </ul>
+    </div>
+
+    <hr>
+    <footer>
+      <p class="zh"><b>相關</b>：root + 車機 app 走另一頁「ID7 Root 步驟卡」。</p>
+      <p class="en"><b>Related</b>: root + head-unit apps are on the separate "ID7 Root Step Card".</p>
+      <p class="zh"><b>來源</b>：</p><p class="en"><b>Sources</b>:</p>
+      <ul class="srclist">
+        <li><a href="https://g80.bimmerpost.com/forums/showthread.php?t=1922092" target="_blank" rel="noopener">The definitive BimmerCode guide for custom ambient lighting（G 系列）</a></li>
+        <li><a href="https://bimmercode.app/manual" target="_blank" rel="noopener">BimmerCode 官方使用手冊（ENET + iOS 連線）</a></li>
+        <li><a href="https://g20.bimmerpost.com/forums/showthread.php?t=1920746" target="_blank" rel="noopener">G20/G22 ambient light coding（各色 byte 位置）</a></li>
+        <li><a href="https://g20.bimmerpost.com/forums/showthread.php?t=1708753" target="_blank" rel="noopener">Coding more ambient colors（G20/G22）</a></li>
+      </ul>
+      <p class="zh"><small>非 BMW 官方。coding 風險自負、僅限自己的車。資料截至 2026-11；byte 對應依軟體版本可能不同，動手前請對照原帖。</small></p>
+      <p class="en"><small>Unofficial. Coding at your own risk, your own car only. As of 2026-11; byte offsets vary by software level — verify against the source thread first.</small></p>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var app=document.getElementById('app'), root=document.documentElement;
+    function press(a,b,on){a.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-pressed',on?'false':'true');}
+    var zh=document.getElementById('zh'), en=document.getElementById('en');
+    var tl=document.getElementById('t-light'), td=document.getElementById('t-dark');
+    function setLang(l){app.setAttribute('data-lang',l);press(l==='zh'?zh:en, l==='zh'?en:zh, true);try{localStorage.setItem('amb.lang',l)}catch(e){}}
+    function setTheme(t){root.setAttribute('data-theme',t);press(t==='light'?tl:td, t==='light'?td:tl, true);try{localStorage.setItem('amb.theme',t)}catch(e){}}
+    zh.onclick=function(){setLang('zh')}; en.onclick=function(){setLang('en')};
+    tl.onclick=function(){setTheme('light')}; td.onclick=function(){setTheme('dark')};
+    var L='zh',T='light';
+    try{L=localStorage.getItem('amb.lang')||'zh';T=localStorage.getItem('amb.theme')||'light';}catch(e){}
+    setLang(L); setTheme(T);
+    var boxes=document.querySelectorAll('#prep input[type=checkbox]');
+    boxes.forEach(function(b){
+      try{if(localStorage.getItem('amb.'+b.id)==='1')b.checked=true;}catch(e){}
+      b.addEventListener('change',function(){try{localStorage.setItem('amb.'+b.id,b.checked?'1':'0')}catch(e){}});
+    });
+  })();
+</script>
+
+</body>
+</html>

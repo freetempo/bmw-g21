@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BMW G21 Coding 筆記</title>
+<meta name="description" content="小改前 BMW G21（iDrive 7）用 BimmerCode 改設定的個人筆記：可改清單、氛圍燈改色、RGB 預覽、Root 步驟卡">
+<style>
+  /* Layout: short intro + one stacked list of page cards; shares the BMW step-card look */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff; --warn:#9a6400; --warn-bg:#fbf1dc; --warn-line:#e7cf9a;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0}
+  .wrap{max-width:760px;margin:0 auto;padding-block:1.5rem 2.5rem;padding-left:16px;padding-right:16px}
+  .top{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  h1{font-size:1.6rem;margin:0;font-weight:600;flex:1 1 auto;text-wrap:balance}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--muted);padding:.3rem .7rem;cursor:pointer}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .lede{color:var(--muted);margin:.4rem 0 1.2rem;max-width:65ch}
+  .pages{display:grid;gap:.8rem}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem}
+  a.card:hover{border-color:var(--accent)}
+  .card h2{font-size:1.05rem;margin:0 0 .2rem;color:var(--accent)}
+  .card p{margin:0;color:var(--muted);font-size:.9rem}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:999px;padding:0 .5rem;margin-left:.4rem;vertical-align:2px}
+  footer{color:var(--muted);font-size:.8rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>BMW G21 Coding 筆記</h1>
+    <span class="toggle" role="group" aria-label="theme">
+      <button id="t-light" aria-pressed="true">☀</button>
+      <button id="t-dark" aria-pressed="false">☾</button>
+    </span>
+  </div>
+  <p class="lede">小改前 BMW G21 320i Touring 2022（iDrive 7 / MGU 主機）用 BimmerCode 改設定的個人整理。</p>
+
+  <div class="pages">
+    <a class="card" href="coding-list.html">
+      <h2>BimmerCode 可改清單</h2>
+      <p>使用步驟與注意事項，以及依 BimmerCode 官方 G20/G21 清單整理的可改／不可改項目。</p>
+    </a>
+    <a class="card" href="ambient-color.html">
+      <h2>氛圍燈改色步驟卡</h2>
+      <p>有線 ENET 連線、手機設定、Expert 模式色彩表的 byte 位置，以及校正過的常見顏色。</p>
+    </a>
+    <a class="card" href="rgb-preview.html">
+      <h2>氛圍燈 RGB 預覽</h2>
+      <p>貼上 R G B 數值看車上大概的顏色（依原廠白校正），也能挑色反查數值。</p>
+    </a>
+    <a class="card" href="id7-root.html">
+      <h2>ID7 Root 步驟卡<span class="tag">暫不建議</span></h2>
+      <p>iDrive 7 主機 root 的流程與風險整理，可能讓主機變磚或失去數位鑰匙。</p>
+    </a>
+  </div>
+
+  <footer>非 BMW 官方。coding 風險自負、僅限自己的車。內容截至 2026-11，尚未實車驗證的地方頁面上都有註明。</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, l=document.getElementById('t-light'), d=document.getElementById('t-dark');
+  function set(t){root.setAttribute('data-theme',t);l.setAttribute('aria-pressed',t==='light');d.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('bmw.theme',t)}catch(e){}}
+  l.onclick=function(){set('light')};d.onclick=function(){set('dark')};
+  var t='light';try{t=localStorage.getItem('bmw.theme')||'light'}catch(e){}set(t);
+})();
+</script>
+</body>
+</html>

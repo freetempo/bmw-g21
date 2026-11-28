@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ID7 Root 步驟卡</title>
+<meta name="description" content="BMW G21 iDrive 7 MGU root SSH 動手步驟卡：工具、流程、指令與風險">
+<style>
+  /* Layout: single-column reference, sticky toolbar, numbered step cards, terminal-styled command blocks */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5;
+    --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff;
+    --danger:#c62828; --danger-bg:#fbe9e9; --danger-line:#e8b4b4;
+    --warn:#9a6400; --warn-bg:#fbf1dc; --warn-line:#e7cf9a;
+    --ok:#2e7d32; --ok-bg:#e6f2e6;
+    --term-bg:#0d1117; --term-fg:#e6edf3; --term-accent:#6ab0ff; --term-dim:#8b949e;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f; --danger-line:#5a2d30;
+    --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --ok:#6cc070; --ok-bg:#1c2b1d;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832;
+    --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --danger:#ff7a7a; --danger-bg:#331c1f; --danger-line:#5a2d30;
+    --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --ok:#6cc070; --ok-bg:#1c2b1d;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+  #app[data-lang="zh"] .en{display:none}
+  #app[data-lang="en"] .zh{display:none}
+  .wrap{max-width:860px;margin:0 auto;padding-block:1.5rem;padding-left:16px;padding-right:16px}
+
+  /* toolbar */
+  .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .bar-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:.75rem;padding:.6rem 16px;flex-wrap:wrap}
+  .brand{font-weight:600;letter-spacing:.01em;font-size:.95rem;display:flex;align-items:center;gap:.5rem;min-width:0}
+  .brand .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--accent);flex:none}
+  .spacer{flex:1 1 auto}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--muted);padding:.3rem .7rem;cursor:pointer;line-height:1.4}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  .toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .4rem;text-wrap:balance;font-weight:600}
+  h2{font-size:1.15rem;margin:2.2rem 0 .8rem;padding-top:.3rem;display:flex;align-items:center;gap:.5rem;text-wrap:balance}
+  h2 .idx{font-family:var(--font-mono);font-size:.8rem;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:.1rem .45rem;flex:none}
+  .lede{color:var(--muted);font-size:1rem;margin:0 0 1rem}
+  p{margin:.5rem 0}
+  a{color:var(--accent)}
+  code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);padding:.1em .35em;border-radius:4px}
+  .muted{color:var(--muted)}
+  small{font-size:.8rem}
+
+  .callout{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:.8rem 1rem;margin:1rem 0;background:var(--surface)}
+  .callout.danger{border-color:var(--danger-line);border-left-color:var(--danger);background:var(--danger-bg)}
+  .callout.warn{border-color:var(--warn-line);border-left-color:var(--warn);background:var(--warn-bg)}
+  .callout.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+  .callout b{color:inherit}
+  .callout .tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .tag.danger{color:var(--danger)} .tag.warn{color:var(--warn)} .tag.ok{color:var(--ok)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0}
+  .card.risky{border-left:4px solid var(--danger)}
+  .card h3{margin:.1rem 0 .5rem;font-size:1.02rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .pill{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:.12rem .45rem;border-radius:999px;flex:none}
+  .pill.danger{background:var(--danger);color:#fff}
+  .pill.safe{background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+  .pill.must{background:var(--warn);color:#1a1205}
+
+  /* checklist */
+  ul.check{list-style:none;padding:0;margin:.4rem 0}
+  ul.check li{display:flex;gap:.6rem;align-items:flex-start;padding:.4rem 0;border-bottom:1px dashed var(--line)}
+  ul.check li:last-child{border-bottom:0}
+  ul.check input{margin-top:.28rem;width:1.05rem;height:1.05rem;accent-color:var(--accent);flex:none}
+  ul.check label{min-width:0}
+
+  /* terminal command block (deliberately dark in both themes) */
+  .term{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:.75rem .9rem;margin:.6rem 0;overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.7;border:1px solid #263040}
+  .term .c{color:var(--term-dim)}
+  .term .p{color:var(--term-accent);user-select:none}
+  .term b{color:#ffd37a;font-weight:600}
+
+  /* table */
+  .tablewrap{overflow-x:auto;margin:.8rem 0;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem}
+  th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface-2);font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td code{white-space:nowrap}
+  .r-danger{color:var(--danger);font-weight:600;white-space:nowrap}
+  .r-safe{color:var(--ok);white-space:nowrap}
+
+  .grid{display:grid;gap:.6rem}
+  @media(min-width:560px){.grid.two{grid-template-columns:1fr 1fr}}
+
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+  footer{color:var(--muted);font-size:.82rem;margin-top:2rem}
+  footer a{color:var(--muted)}
+  .srclist{margin:.4rem 0;padding-left:1.1rem}
+  .srclist li{margin:.2rem 0}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="app" data-lang="zh">
+  <div class="bar">
+    <div class="bar-in">
+      <span class="brand"><span class="dot"></span><span class="zh">BMW G21 · ID7 Root 步驟卡</span><span class="en">BMW G21 · ID7 Root Step Card</span></span>
+      <span class="spacer"></span>
+      <span class="toggle" role="group" aria-label="language">
+        <button id="zh" aria-pressed="true">中文</button>
+        <button id="en" aria-pressed="false">EN</button>
+      </span>
+      <span class="toggle" role="group" aria-label="theme">
+        <button id="t-light" aria-pressed="true">☀</button>
+        <button id="t-dark" aria-pressed="false">☾</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h1><span class="zh">iDrive 7 主機 Root SSH 步驟卡</span><span class="en">iDrive 7 Head-Unit Root SSH — Step Card</span></h1>
+    <p class="lede">
+      <span class="zh">對象：BMW 320i Touring 2022（G21，非 LCI，iDrive 7 / MGU）· 已過保。核心工具：<code>cauliflowermossgrape/idrive7-8-ssh-root</code>。</span>
+      <span class="en">For: BMW 320i Touring 2022 (G21, pre-LCI, iDrive 7 / MGU), out of warranty. Core tool: <code>cauliflowermossgrape/idrive7-8-ssh-root</code>.</span>
+    </p>
+
+    <div class="callout danger">
+      <div class="tag danger zh">刷機前先讀這段</div>
+      <div class="tag danger en">Read this before flashing</div>
+      <p class="zh" style="margin-bottom:0"><b>刷機（flash）會清掉主機 coding，並刪除手機的 BMW 數位鑰匙配對。</b>最壞情況會把主機刷成磚。只在<b>自己的車</b>上做、自行承擔風險。先做好步驟 1 的 coding 備份再開始。</p>
+      <p class="en" style="margin-bottom:0"><b>Flashing wipes the head unit's coding and deletes your phone's BMW Digital Key pairings.</b> Worst case it bricks the module. Only on your own car, at your own risk. Back up coding (Step 1) before you start.</p>
+    </div>
+
+    <!-- TOOLS -->
+    <h2><span class="idx">A</span><span class="zh">工具清單</span><span class="en">What to prepare</span></h2>
+    <p class="muted zh">勾選進度會記在這台裝置的瀏覽器。<b>ENET</b>＝車用乙太網路診斷線；<b>VIN</b>＝車台號 17 碼；<b>coding/CAFD/NCD</b>＝主機設定檔。</p>
+    <p class="muted en">Check-off is saved in this browser only. <b>ENET</b> = wired Ethernet diagnostic cable; <b>VIN</b> = 17-char chassis no.; <b>coding/CAFD/NCD</b> = the unit's config.</p>
+    <div class="card">
+      <ul class="check" id="tools">
+        <li><input type="checkbox" id="c1"><label for="c1"><b>ENET 線 × 1</b><span class="zh"> — OBD 診斷孔 → RJ45 網路頭（見 §E 購買）</span><span class="en"> — OBD port → RJ45 Ethernet (buying guide §E)</span></label></li>
+        <li><input type="checkbox" id="c2"><label for="c2"><b><span class="zh">筆電一台</span><span class="en">A laptop</span></b><span class="zh">（Windows 最單純）</span><span class="en"> (Windows is simplest)</span></label></li>
+        <li><input type="checkbox" id="c3"><label for="c3"><span class="zh">筆電沒網路孔時：USB → RJ45 轉接頭</span><span class="en">USB → RJ45 adapter (if the laptop has no Ethernet port)</span></label></li>
+        <li><input type="checkbox" id="c4"><label for="c4"><b>MGU-SSH-windows.zip</b><span class="zh"> — 從 Releases 下載，解壓跑 <code>MGU-SSH.exe</code>，免裝 Python</span><span class="en"> — from Releases; unzip and run <code>MGU-SSH.exe</code>, no Python needed</span></label></li>
+        <li><input type="checkbox" id="c5"><label for="c5"><span class="zh">OpenSSH 用戶端（Win10/11 內建；<code>ssh -V</code> 確認）</span><span class="en">OpenSSH client (built into Win10/11; verify with <code>ssh -V</code>)</span></label></li>
+        <li><input type="checkbox" id="c6"><label for="c6"><b>BimmerCode</b><span class="zh">（手機 App）或 E-Sys — 備份 coding 用，必備</span><span class="en"> (phone app) or E-Sys — required, for coding backup</span></label></li>
+        <li><input type="checkbox" id="c7"><label for="c7"><span class="zh">你的 VIN（17 碼；工具也能自動讀）</span><span class="en">Your VIN (17 chars; the tool can auto-read it)</span></label></li>
+      </ul>
+    </div>
+
+    <!-- STEPS -->
+    <h2><span class="idx">B</span><span class="zh">步驟卡</span><span class="en">The steps</span></h2>
+
+    <div class="card">
+      <h3><span class="zh">0 · 先更新 I-Step</span><span class="en">0 · Update the I-Step first</span><span class="pill safe zh">建議</span><span class="pill safe en">recommended</span></h3>
+      <p class="zh" style="margin-bottom:0">把整車軟體（<b>I-Step</b>＝BMW 整車軟體版本）更到最新再刷，意外較少。非必須，工具在任何版本都能用。車已過保，可去外面 BMW coding 店做。</p>
+      <p class="en" style="margin-bottom:0">Update the car's software (<b>I-Step</b> = BMW's integration level) before flashing for fewer surprises. Not required — the tool works on any level. Out of warranty, so an indie BMW coding shop can do it.</p>
+    </div>
+
+    <div class="card risky">
+      <h3><span class="zh">1 · 備份 coding</span><span class="en">1 · Back up coding</span><span class="pill must zh">別跳過</span><span class="pill must en">don't skip</span></h3>
+      <p class="zh">用 <b>BimmerCode</b> 接上車 → 選主機（HU / MGU）→ 把 coding 讀出存檔（BimmerCode 會自動保留每個模組的備份）。這份是之後設定跑掉時的<b>唯一還原依據</b>。</p>
+      <p class="en">With <b>BimmerCode</b>: connect → select the head unit (HU / MGU) → read & save its coding (BimmerCode keeps a backup of each module). This is your <b>only way back</b> if settings reset.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">2 · 接線 + 測連通</span><span class="en">2 · Connect & test</span><span class="pill safe zh">唯讀</span><span class="pill safe en">read-only</span></h3>
+      <p class="zh">ENET 線插 OBD 孔、車子通電喚醒、筆電接好。Windows 請用<b>系統管理員</b>開程式（才會走 <code>169.254.x.x</code> link-local 位址）。確認讀得到主機：</p>
+      <p class="en">Plug ENET into the OBD port, wake the car, connect the laptop. On Windows run <b>as Administrator</b> (so it uses the <code>169.254.x.x</code> link-local address). Confirm it reaches the unit:</p>
+      <div class="term"><span class="p">$ </span>python ssh_enable.py <b>status</b> <span class="c"># <span class="zh">唯讀，不改任何東西</span><span class="en">read-only, changes nothing</span></span></div>
+      <p class="muted" style="margin-bottom:0"><span class="zh">用 .exe 版就直接開 <code>MGU-SSH.exe</code>，GUI 內有狀態顯示。</span><span class="en">With the .exe, just open <code>MGU-SSH.exe</code> — the GUI shows status.</span></p>
+    </div>
+
+    <div class="card risky">
+      <h3><span class="zh">3 · 一鍵刷機</span><span class="en">3 · Flash (one time)</span><span class="pill danger zh">清 coding</span><span class="pill danger en">wipes coding</span></h3>
+      <p class="zh"><b>GUI（建議）：</b>按唯一那顆 <b>「Flash + Enable」</b>。它一次做完：刷 debug image → 註冊 SSH 金鑰 → 設開機常駐 → 關 debug 模式（<b>不留 <code>B7F8E5</code> 故障碼</b>）。</p>
+      <p class="en"><b>GUI (recommended):</b> press the one button, <b>"Flash + Enable"</b>. It does it all in one run: flash the debug image → enroll the SSH key → make SSH persistent → turn debug mode off (<b>no <code>B7F8E5</code> DTC</b>).</p>
+      <p class="zh"><b>指令版：</b></p><p class="en"><b>CLI:</b></p>
+      <div class="term"><span class="p">$ </span>python ssh_enable.py <b>flash</b> --vin &lt;<span class="zh">你的VIN</span><span class="en">YOUR_VIN</span>&gt; --persist</div>
+      <div class="callout danger" style="margin:.4rem 0 0">
+        <p class="zh" style="margin:0">🔴 <b>只跑這一次。</b> 成功後 SSH 永久開著、每次開機自動起。<b>不要「保險起見」再刷一次</b> — 重刷只會再清一次 coding、再掉一次數位鑰匙，沒有好處。SSH 若只是沒回應，用 <code>enable</code> 修（不刷機）。</p>
+        <p class="en" style="margin:0">🔴 <b>Run it once.</b> After it succeeds SSH stays on, every boot. <b>Don't re-flash "to be safe"</b> — it only wipes coding and the digital key again, for nothing. If SSH merely stops answering, use <code>enable</code> (no flashing).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">4 · 驗證能連進去</span><span class="en">4 · Verify you can log in</span><span class="pill safe zh">安全</span><span class="pill safe en">safe</span></h3>
+      <p class="zh">刷完，金鑰與一行現成指令會寫在 <code>data/enrollments/&lt;VIN&gt;/</code>。連線：</p>
+      <p class="en">Afterwards the key and a ready-made command are written to <code>data/enrollments/&lt;VIN&gt;/</code>. Connect:</p>
+      <div class="term"><span class="p">$ </span>ssh -i data/enrollments/&lt;VIN&gt;/id_rsa <b>root</b>@169.254.36.47</div>
+      <p class="muted zh" style="margin-bottom:0">IP 以工具當下印出的為準；連不上就再跑 <code>status</code> 看新 IP。PuTTY/WinSCP 用同資料夾的 <code>id_rsa.ppk</code>。看到 <code>uid=0(root)</code> 就成功。</p>
+      <p class="muted en" style="margin-bottom:0">Use the IP the tool printed; if refused, re-run <code>status</code> for the new one. PuTTY/WinSCP use <code>id_rsa.ppk</code> in the same folder. <code>uid=0(root)</code> means success.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">5 · 還原 coding（若設定跑掉）</span><span class="en">5 · Restore coding (if settings reset)</span></h3>
+      <p class="zh">若刷後語言變回英文、磁磚不見、倒車顯影沒了、原廠 app 清單空了 → 用 BimmerCode 還原步驟 1 的備份。</p>
+      <p class="en">If language reverts to English, tiles vanish, the reverse camera or the stock app list are gone → restore the Step 1 backup in BimmerCode.</p>
+      <div class="callout warn" style="margin-bottom:0">
+        <p class="zh" style="margin:0">BimmerCode 還原<b>有時只還一部分、而且不報錯</b>。若仍有功能是關的，改用 <b>E-Sys</b> 把 <code>HU_MGU</code> 用你存的 NCD 重新 coding。<b>不要再刷機</b> — 刷機正是清掉 coding 的元兇。</p>
+        <p class="en" style="margin:0">BimmerCode's restore <b>sometimes only partly works and reports no error</b>. If features stay off, recode <code>HU_MGU</code> with <b>E-Sys</b> from your saved NCD. <b>Don't re-flash</b> — the flash is what cleared it.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="zh">6 · 裝 App</span><span class="en">6 · Install apps</span></h3>
+      <p class="zh" style="margin-bottom:0">root 完後，用 <b>MGU Store</b>（<code>robertnisipeanu/mgu-store</code>）從車機裝 app（它會備份它改過的東西、可一鍵移除）。優先挑標 <code>ID7</code> + 實車測過、避開無原始碼的來源。</p>
+      <p class="en" style="margin-bottom:0">After root, use the <b>MGU Store</b> (<code>robertnisipeanu/mgu-store</code>) to install apps from the screen (it backs up what it changes and can remove everything). Prefer <code>ID7</code> + car-tested entries; avoid no-source sources.</p>
+    </div>
+
+    <!-- COMMANDS -->
+    <h2><span class="idx">C</span><span class="zh">指令速查</span><span class="en">Command reference</span></h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th><span class="zh">指令</span><span class="en">Command</span></th>
+          <th><span class="zh">作用</span><span class="en">What it does</span></th>
+          <th><span class="zh">動 coding？</span><span class="en">Touches coding?</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td><code>status</code></td><td><span class="zh">讀 debug/SSH 狀態、版本、IP、port 22</span><span class="en">Read debug/SSH state, version, IP, port 22</span></td><td class="r-safe"><span class="zh">否</span><span class="en">No</span></td></tr>
+          <tr><td><code>flash --vin &lt;VIN&gt; --persist</code></td><td><span class="zh"><b>一次性</b>：刷 + 註冊 + 常駐</span><span class="en"><b>One time</b>: flash + enroll + persist</span></td><td class="r-danger"><span class="zh">⚠ 會清</span><span class="en">⚠ Wipes</span></td></tr>
+          <tr><td><code>enable</code></td><td><span class="zh">修復：已刷過但 SSH 不回應時重開（不刷機）</span><span class="en">Repair: reopen SSH on a flashed unit (no flash)</span></td><td class="r-safe"><span class="zh">否</span><span class="en">No</span></td></tr>
+          <tr><td><code>persist</code></td><td><span class="zh">讓 SSH 在 debug 關閉後仍存活</span><span class="en">Keep SSH alive with debug mode off</span></td><td class="r-safe"><span class="zh">否</span><span class="en">No</span></td></tr>
+          <tr><td><code>close</code></td><td><span class="zh">暫時關掉 SSH 服務</span><span class="en">Stop the SSH service for now</span></td><td class="r-safe"><span class="zh">否</span><span class="en">No</span></td></tr>
+          <tr><td><code>disable</code></td><td><span class="zh">取消常駐、回原廠狀態</span><span class="en">Revert persistence, back to stock</span></td><td class="r-safe"><span class="zh">否</span><span class="en">No</span></td></tr>
+          <tr><td><code>fix-key --vin &lt;VIN&gt;</code></td><td><span class="zh">登入被拒（<code>publickey</code>）時修</span><span class="en">Fix <code>Permission denied (publickey)</code></span></td><td class="r-danger"><span class="zh">⚠ 會清</span><span class="en">⚠ Wipes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted"><span class="zh">只有 <code>flash</code> 和 <code>fix-key</code> 有清 coding 的風險，其餘都安全。</span><span class="en">Only <code>flash</code> and <code>fix-key</code> risk wiping coding; the rest are safe.</span></p>
+
+    <!-- CAVEATS -->
+    <h2><span class="idx">D</span><span class="zh">刷機前必知的三件事</span><span class="en">Three things to know first</span></h2>
+    <div class="grid">
+      <div class="callout warn">
+        <div class="tag warn zh">1 · 數位鑰匙會掉</div><div class="tag warn en">1 · Digital Key is lost</div>
+        <p class="zh" style="margin:0">刷機會刪手機的 BMW Digital Key 配對（issue #13 實測）。備份不含鑰匙，刷完要重新設定一次手機鑰匙。</p>
+        <p class="en" style="margin:0">Flashing deletes the phone's BMW Digital Key pairing (seen in issue #13). The backup doesn't cover keys — re-pair the phone key after flashing.</p>
+      </div>
+      <div class="callout warn">
+        <div class="tag warn zh">2 · B&amp;W/環艙音響可能變差</div><div class="tag warn en">2 · B&amp;W / surround may degrade</div>
+        <p class="zh" style="margin:0">若是 Bowers &amp; Wilkins 或環繞音響，coding 被清後音場可能變扁、跳音響故障碼。修法是重 coding + ISTA 麥克風校正，不是重刷檔案。一般 HK 影響較小。</p>
+        <p class="en" style="margin:0">On B&amp;W / surround cars the field can flatten and audio DTCs appear once coding is wiped. Fix by recoding + ISTA mic calibration, not by re-flashing. Harman Kardon is less affected.</p>
+      </div>
+      <div class="callout">
+        <div class="tag zh">3 · 不想自己弄</div><div class="tag en">3 · Rather not DIY</div>
+        <p class="zh" style="margin:0">README 提到有付費遠端代工 <a href="https://idriveapps.com/" target="_blank" rel="noopener">idriveApps.com</a>（幫你備份→root→還原→裝 app，你只要插著 ENET 線）。純 DIY 也能照上面做完。</p>
+        <p class="en" style="margin:0">The README mentions a paid remote service, <a href="https://idriveapps.com/" target="_blank" rel="noopener">idriveApps.com</a> (backup → root → restore → install apps; you just keep the ENET cable plugged in). Everything here can also be done by hand.</p>
+      </div>
+    </div>
+
+    <!-- ENET -->
+    <h2><span class="idx">E</span><span class="zh">ENET 線怎麼買</span><span class="en">Getting an ENET cable</span></h2>
+    <p class="zh">你要的是 <b>「ENET to OBD 線」</b>（也標 E-SYS 線 / BMW 乙太網路診斷線 / ICOM 乙太線）：一端 OBD2 的 16 針方頭插車上診斷孔，另一端 RJ45 網路頭。</p>
+    <p class="en">You want an <b>"ENET to OBD cable"</b> (also sold as E-SYS cable / BMW Ethernet diagnostic cable / ICOM Ethernet): a 16-pin OBD2 plug on one end, an RJ45 Ethernet jack on the other.</p>
+    <div class="card">
+      <ul class="check" style="pointer-events:none">
+        <li><span>🛒</span><label><b><span class="zh">哪裡買</span><span class="en">Where</span></b><span class="zh">：蝦皮 / 露天 / PChome 搜「BMW ENET 線」或「ENET OBD ESYS 編程線」，F/G 系列通用，約 <b>NT$200–500</b>。</span><span class="en">: Shopee / Ruten / Amazon — search "BMW ENET cable" or "ENET OBD E-SYS". F/G-series, roughly <b>US$8–20</b>.</span></label></li>
+        <li><span>✅</span><label><b><span class="zh">認明</span><span class="en">Must have</span></b><span class="zh">：註明支援 <b>F / G 系列</b>（你是 G21）；一端是 <b>RJ45 網路接頭</b>。</span><span class="en">: states <b>F / G series</b> support (you're G21); the far end is a real <b>RJ45 Ethernet jack</b>.</span></label></li>
+        <li><span>⚠️</span><label><b><span class="zh">別買錯</span><span class="en">Don't confuse</span></b><span class="zh">：不要買成純 OBD2 診斷頭（走 CAN/OBD 協定）— 那種是給一般讀碼器用的，<b>不是乙太網路</b>，刷機用不了。</span><span class="en">: not a plain OBD2 scan dongle (CAN/OBD) — those are for code readers, <b>not Ethernet</b>, and won't flash.</span></label></li>
+        <li><span>🔌</span><label><b><span class="zh">配件</span><span class="en">Also</span></b><span class="zh">：筆電沒 RJ45 孔就加一個 USB→RJ45（Gigabit）轉接頭，或買「ENET + USB 網卡」組合。</span><span class="en">: no RJ45 port on the laptop? add a USB→RJ45 (Gigabit) adapter, or buy an "ENET + USB NIC" bundle.</span></label></li>
+      </ul>
+      <p class="muted" style="margin-bottom:0"><span class="zh">原理：BMW F/G 系列的 coding / 刷機走車載乙太網路，所以一定要有線，Wi-Fi 不行。</span><span class="en">Why wired: F/G-series coding/flashing runs over automotive Ethernet, so a cable is mandatory — Wi-Fi can't carry it.</span></p>
+    </div>
+
+    <hr>
+    <footer>
+      <p class="zh"><b>來源</b>（都是公開 GitHub repo）：</p>
+      <p class="en"><b>Sources</b> (all public GitHub repos):</p>
+      <ul class="srclist">
+        <li><a href="https://github.com/cauliflowermossgrape/idrive7-8-ssh-root" target="_blank" rel="noopener">cauliflowermossgrape/idrive7-8-ssh-root</a><span class="muted"> — <span class="zh">核心 root 工具（上游，613★）</span><span class="en">core root tool (upstream, 613★)</span></span></li>
+        <li><a href="https://github.com/robertnisipeanu/mgu-store" target="_blank" rel="noopener">robertnisipeanu/mgu-store</a><span class="muted"> — App Store</span></li>
+        <li><a href="https://github.com/FidelisClayton/awesome-bmw-mgu" target="_blank" rel="noopener">FidelisClayton/awesome-bmw-mgu</a><span class="muted"> — <span class="zh">社群清單＋安全標籤</span><span class="en">curated list + safety labels</span></span></li>
+        <li><a href="https://github.com/Viaszx/BMW_HU_Info" target="_blank" rel="noopener">Viaszx/BMW_HU_Info</a><span class="muted"> — <span class="zh">讀主機資訊（開發中）</span><span class="en">reads unit info (in dev)</span></span></li>
+      </ul>
+      <p class="zh"><small>非 BMW 官方、未經原廠背書。刷機/改機風險自負，僅限自己的車。資料截至 2026-11，repo 變動快，動手前請再讀一次各 repo 的 README。</small></p>
+      <p class="en"><small>Unofficial, not endorsed by BMW. Modding is at your own risk, your own car only. Accurate as of 2026-11; repos change fast — re-read each README before you act.</small></p>
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var app=document.getElementById('app'), root=document.documentElement;
+    function press(a,b,on){a.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-pressed',on?'false':'true');}
+    var zh=document.getElementById('zh'), en=document.getElementById('en');
+    var tl=document.getElementById('t-light'), td=document.getElementById('t-dark');
+    function setLang(l){app.setAttribute('data-lang',l);press(l==='zh'?zh:en, l==='zh'?en:zh, true);try{localStorage.setItem('id7.lang',l)}catch(e){}}
+    function setTheme(t){root.setAttribute('data-theme',t);press(t==='light'?tl:td, t==='light'?td:tl, true);try{localStorage.setItem('id7.theme',t)}catch(e){}}
+    zh.onclick=function(){setLang('zh')}; en.onclick=function(){setLang('en')};
+    tl.onclick=function(){setTheme('light')}; td.onclick=function(){setTheme('dark')};
+    // restore prefs (light + zh default)
+    var L='zh',T='light';
+    try{L=localStorage.getItem('id7.lang')||'zh';T=localStorage.getItem('id7.theme')||'light';}catch(e){}
+    setLang(L); setTheme(T);
+    // checklist persistence
+    var boxes=document.querySelectorAll('#tools input[type=checkbox]');
+    boxes.forEach(function(b){
+      try{if(localStorage.getItem('id7.'+b.id)==='1')b.checked=true;}catch(e){}
+      b.addEventListener('change',function(){try{localStorage.setItem('id7.'+b.id,b.checked?'1':'0')}catch(e){}});
+    });
+  })();
+</script>
+
+</body>
+</html>
