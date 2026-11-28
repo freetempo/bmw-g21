@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>BimmerCode 官方完整清單</title>
+<meta name="description" content="BimmerCode 官方 G20/G21 支援頁的 142 個選項全部中文化，逐項標出對小改前 G21（MGU 主機、軟體 07/2024）適不適用">
+<style>
+  /* Layout: summary + category jump chips on top, then one stacked card list per category; shares the BMW card look */
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5;
+    --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff;
+    --ok:#2e7d32; --ok-bg:#e6f2e6; --warn:#9a6400; --warn-bg:#fbf1dc; --warn-line:#e7cf9a;
+    --no:#6b7280; --no-bg:#eceef1; --danger:#c62828; --danger-bg:#fbe9e9;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016; --ok:#6cc070; --ok-bg:#1c2b1d; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --no:#9aa4b1; --no-bg:#262b33; --danger:#ff7a7a; --danger-bg:#331c1f; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --surface-2:#232832; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016; --ok:#6cc070; --ok-bg:#1c2b1d; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --no:#9aa4b1; --no-bg:#262b33; --danger:#ff7a7a; --danger-bg:#331c1f; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0}
+  .wrap{max-width:900px;margin:0 auto;padding-block:1.25rem 2.5rem;padding-left:16px;padding-right:16px}
+  .top{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  h1{font-size:1.55rem;margin:0;font-weight:600;flex:1 1 auto;text-wrap:balance}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.8rem;border:0;background:transparent;color:var(--muted);padding:.3rem .75rem;cursor:pointer}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .lede{color:var(--muted);margin:.4rem 0 1rem;max-width:70ch}
+  .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 1rem}
+  .sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem}
+  .sum b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.2}
+  .sum span{color:var(--muted);font-size:.82rem}
+  .sum .ok b{color:var(--ok)} .sum .chk b{color:var(--warn)} .sum .no b{color:var(--no)}
+  .note{border:1px solid var(--warn-line);border-left:4px solid var(--warn);background:var(--warn-bg);border-radius:10px;padding:.7rem .9rem;margin:0 0 1rem;font-size:.9rem}
+  .note p{margin:.2rem 0}
+  .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:.5rem 0;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+  .filters{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.85rem;color:var(--muted)}
+  .nav{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+  .nav a{font-size:.78rem;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.12rem .6rem}
+  .cat h2{font-size:1.05rem;margin:1.4rem 0 .5rem;display:flex;align-items:center;gap:.5rem;scroll-margin-top:7rem}
+  .cc{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .45rem;font-weight:600}
+  ul.opts{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+  .opt{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;min-width:0}
+  .opt.s-no{background:var(--surface-2)}
+  .opt.s-no .on{color:var(--muted)}
+  .oh{display:flex;gap:.5rem;align-items:flex-start;justify-content:space-between}
+  .on{font-weight:600;min-width:0}
+  .oe{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+  .od{margin:.3rem 0 .2rem;font-size:.9rem}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:.1rem .6rem;margin:.3rem 0 0;font-size:.82rem}
+  dt{color:var(--muted)} dd{margin:0;min-width:0;overflow-wrap:anywhere}
+  .pill{font-size:.7rem;font-weight:700;border-radius:999px;padding:.05rem .5rem;white-space:nowrap;flex:none}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.chk{background:var(--warn-bg);color:var(--warn)} .pill.no{background:var(--no-bg);color:var(--no)}
+  .hide-no .s-no{display:none}
+  footer{color:var(--muted);font-size:.8rem;margin-top:2rem}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>BimmerCode 官方完整清單</h1>
+    <span class="toggle" role="group" aria-label="theme"><button id="t-light" aria-pressed="true">☀</button><button id="t-dark" aria-pressed="false">☾</button></span>
+  </div>
+  <p class="lede">BimmerCode 官方 G20/G21 支援頁上的 <b>142 個選項</b>，全部列出並翻成中文，逐項標出對你的車適不適用：小改前 G21、iDrive 7（MGU 主機）、軟體 07/2024。資料抓取日期 2026-11-28。</p>
+  <div class="sum">
+    <div class="ok"><b>73</b><span>適用：你的車已確認有需要的模組</span></div>
+    <div class="chk"><b>49</b><span>看車上模組：連上車後有列出才能改</span></div>
+    <div class="no"><b>20</b><span>不適用或無效</span></div>
+  </div>
+  <div class="note">
+    <p><b>「適用」怎麼判斷</b>：只需要 iDrive 主機（MGU）、車身控制模組（BDC_BODY3）或引擎電腦（DME）的項目。你已經成功改過氛圍燈，代表 BDC_BODY3 確定存在。其他模組（儀表、空調、尾門、音響等）要看你的車，連上車後 BimmerCode 只會顯示你的車有的選項。</p>
+    <p><b>Auto Start/Stop</b>：官方說明汽油車 I-level 23-3 起，用寫碼關閉會被車子忽略。官方建議的替代做法：把「開機預設駕駛模式」設成 <b>SPORT INDIVIDUAL</b>，再照自己的喜好調這個模式，這個模式預設不會自動熄火。</p>
+    <p><b>軟體版本怎麼看</b>：BimmerCode 連上車 → 點車子圖示 → 「I-Level」→「Current」。</p>
+  </div>
+  <div class="bar">
+    <div class="filters"><span>顯示：</span>
+      <span class="toggle" role="group" aria-label="filter"><button id="f-all" aria-pressed="true">全部</button><button id="f-mine" aria-pressed="false">隱藏不適用</button></span>
+    </div>
+    <nav class="nav"><a href="#c0">行人警示音</a><a href="#c1">鎖車確認音</a><a href="#c2">主動聲浪</a><a href="#c3">主動聲浪 Plus（只限 M3/M4）</a><a href="#c4">空調</a><a href="#c5">防盜系統</a><a href="#c6">氛圍燈</a><a href="#c7">音響</a><a href="#c8">Auto Start/Stop 自動熄火</a><a href="#c9">電瓶</a><a href="#c10">煞車力道顯示</a><a href="#c11">CarPlay</a><a href="#c12">日行燈</a><a href="#c13">iDrive 顯示</a><a href="#c14">儀表板顯示</a><a href="#c15">車門／車窗</a><a href="#c16">駕駛輔助</a><a href="#c17">駕駛模式</a><a href="#c18">低油量警告</a><a href="#c19">燈光</a><a href="#c20">後視鏡</a><a href="#c21">方向燈</a><a href="#c22">PDC 停車雷達</a><a href="#c23">倒車鏡頭</a><a href="#c24">安全帶提醒</a><a href="#c25">座椅加熱／通風</a><a href="#c26">運動顯示</a><a href="#c27">方向盤加熱</a><a href="#c28">尾門</a><a href="#c29">影片</a><a href="#c30">警告畫面</a><a href="#c31">迎賓燈</a></nav>
+  </div>
+  <div id="list">
+    <section class="cat" id="c0">
+      <h2>行人警示音 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">停車時的行人警示音</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Acoustic pedestrian protection in parking mode</div>
+        <p class="od">開／關停車模式下的行人警示音（主要是電動、油電車用）。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">iDrive 裡的行人警示音開關</span><span class="pill no">不適用</span></div>
+        <div class="oe">Checkbox acoustic pedestrian protection</div>
+        <p class="od">在 iDrive 設定裡顯示或隱藏行人警示音開關。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c1">
+      <h2>鎖車確認音 <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">鎖車／解鎖確認音</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Acoustical lock/unlock confirmation</div>
+        <p class="od">開／關鎖車、解鎖時的提示音。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">iDrive 裡的鎖車確認音開關</span><span class="pill ok">適用</span></div>
+        <div class="oe">Checkbox acoustical lock confirmation</div>
+        <p class="od">在 iDrive「車門／鑰匙」設定裡顯示這個開關。不能選的話，也要把上一項設成開。車子要有防盜系統。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">確認音長度</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Confirmation sound duration</div>
+        <p class="od">鎖車／解鎖提示音的長度。</p>
+        <dl><dt>可選</dt><dd>短、一般、長、很長</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">確認音音調</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Confirmation sound frequency</div>
+        <p class="od">鎖車／解鎖提示音的高低。</p>
+        <dl><dt>可選</dt><dd>低、一般、高</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">確認音音量</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Confirmation sound volume</div>
+        <p class="od">鎖車／解鎖提示音的音量。</p>
+        <dl><dt>可選</dt><dd>低、一般、高、很高</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c2">
+      <h2>主動聲浪 <span class="cc">1</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">主動聲浪（Active Sound Design）</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Active Sound Design</div>
+        <p class="od">開／關車內喇叭模擬的引擎聲。原廠沒配這個功能的車打不開；改了沒反應，要另外停用 ASD 的 FSC（做法見官方說明）。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c3">
+      <h2>主動聲浪 Plus（只限 M3/M4） <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">排氣回火聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Burbles</div>
+        <p class="od">電子模擬的排氣回火聲。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>只限 M3/M4</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">降檔聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Downshift sound</div>
+        <p class="od">電子模擬的降檔聲。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>只限 M3/M4</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">加速負載聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Load sound</div>
+        <p class="od">電子模擬的加速負載聲。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>只限 M3/M4</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">啟動聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Startup sound</div>
+        <p class="od">電子模擬的引擎啟動聲。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>只限 M3/M4</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">升檔聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Upshift sound</div>
+        <p class="od">電子模擬的升檔聲。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>只限 M3/M4</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c4">
+      <h2>空調 <span class="cc">4</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">按內循環時自動開 AC</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">AC on in air recirculation mode</div>
+        <p class="od">切到內循環時，冷氣壓縮機自動打開。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">記住內外循環</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Air circulation setting memory</div>
+        <p class="od">下次發動時恢復上次的內外循環設定。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">AUTO 切手動時沿用 AUTO 設定</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Apply AUTO settings to manual mode</div>
+        <p class="od">從 AUTO 切到手動時，沿用 AUTO 當下的設定。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">自動內循環</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Automatic Air Recirculation</div>
+        <p class="od">開／關自動內循環功能。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c5">
+      <h2>防盜系統 <span class="cc">3</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">警報聲樣式</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Alarm sound</div>
+        <p class="od">防盜觸發時的警報聲（歐規、英規、美規）。</p>
+        <dl><dt>可選</dt><dd>歐規、英規、美規</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">車內移動偵測</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Interior motion detection</div>
+        <p class="od">開／關防盜系統的車內移動偵測。車子要有防盜系統。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">OBD 警報</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">OBD alarm</div>
+        <p class="od">鎖車後偵測到有人透過 OBD 孔連線就觸發警報。車子要有防盜系統。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c6">
+      <h2>氛圍燈 <span class="cc">4</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">氛圍燈：「古銅」格的下半部</span><span class="pill ok">適用</span></div>
+        <div class="oe">Ambient lighting color</div>
+        <p class="od">iDrive 選單選「古銅」時，車內下半部亮的顏色，從 13 色選一。</p>
+        <dl><dt>可選</dt><dd>古銅、紅、橙、黃、黃綠、綠、綠青、青、青藍、藍、藍紫、洋紅、洋紅紅</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">氛圍燈：「象牙白」格的上半部（22-07 以後）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Ambient lighting color (i-level 22-07 and later)</div>
+        <p class="od">iDrive 選單選「象牙白」時，車內上半部亮的顏色，從 13 色選一。</p>
+        <dl><dt>可選</dt><dd>象牙白、紅、橙、黃、黃綠、綠、綠青、青、青藍、藍、藍紫、洋紅、洋紅紅</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">氛圍燈：「象牙白」格的下半部（22-07 以後）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Ambient lighting color bottom (i-level 22-07 and later)</div>
+        <p class="od">iDrive 選單選「象牙白」時，車內下半部亮的顏色，從 13 色選一。</p>
+        <dl><dt>可選</dt><dd>象牙白、紅、橙、黃、黃綠、綠、綠青、青、青藍、藍、藍紫、洋紅、洋紅紅</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">氛圍燈：「古銅」格的上半部（contour）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Ambient lighting color contour</div>
+        <p class="od">iDrive 選單選「古銅」時，車內上半部亮的顏色，從 13 色選一。</p>
+        <dl><dt>可選</dt><dd>古銅、紅、橙、黃、黃綠、綠、綠青、青、青藍、藍、藍紫、洋紅、洋紅紅</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c7">
+      <h2>音響 <span class="cc">8</span></h2>
+      <ul class="opts">
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">藍牙音樂串流</span><span class="pill no">不適用</span></div>
+        <div class="oe">Bluetooth audio streaming</div>
+        <p class="od">開啟藍牙無線播放音樂。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">B&amp;W 音效設定</span><span class="pill ok">適用</span></div>
+        <div class="oe">Bowers &amp; Wilkins sound settings</div>
+        <p class="od">在 iDrive「音效」裡多出 B&amp;W 的進階音效預設。官方註明要有 Harman Kardon 音響才有效果。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">開機最大音量</span><span class="pill ok">適用</span></div>
+        <div class="oe">Maximum volume at startup</div>
+        <p class="od">iDrive 開機時恢復的音量上限。</p>
+        <dl><dt>可選</dt><dd>10%、20%、25%、30%、40%、50%</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">準備行駛音效</span><span class="pill ok">適用</span></div>
+        <div class="oe">Ready-to-drive sound</div>
+        <p class="od">車子進入可行駛狀態時播放音效。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">準備行駛音效種類</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Ready-to-drive sound type</div>
+        <p class="od">準備行駛時播放哪種音效；可能也要把上一項打開。</p>
+        <dl><dt>可選</dt><dd>另一種、預設</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">來電鈴聲</span><span class="pill no">不適用</span></div>
+        <div class="oe">Ringtone</div>
+        <p class="od">來電時用哪種鈴聲。</p>
+        <dl><dt>可選</dt><dd>BMW i ringtone、BMW ringtone、Mini ringtone、Smartphone ringtone</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">提示音風格</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Signal tones</div>
+        <p class="od">警示音、雷達、方向燈、電話鈴聲等整套提示音的風格：BMW、BMW 2021、MINI、Rolls-Royce。</p>
+        <dl><dt>可選</dt><dd>BMW、BMW 2021、MINI、Rolls-Royce</dd><dt>需要</dt><dd>音響模組 RAM</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">警示音</span><span class="pill no">不適用</span></div>
+        <div class="oe">Warning chime</div>
+        <p class="od">車上跳警告時的提示音。</p>
+        <dl><dt>可選</dt><dd>BMW i warning chime、BMW warning chime、Mini warning chime、Rolls-Royce warning chime</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c8">
+      <h2>Auto Start/Stop 自動熄火 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">Auto Start/Stop 自動熄火</span><span class="pill no">無效</span></div>
+        <div class="oe">Auto Start Stop function</div>
+        <p class="od">開／關自動熄火。⚠ 官方：汽油車 I-level 23-3 起改了也沒用。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>汽油車 I-level 23-3 起改了也沒用，你的是 07/2024</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">記住 Auto Start/Stop 設定</span><span class="pill no">無效</span></div>
+        <div class="oe">Auto Start Stop function memory</div>
+        <p class="od">下次發動時沿用上次的自動熄火設定；ECO PRO 模式會自動再打開。⚠ 同上，汽油車 23-3 起無效。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>汽油車 I-level 23-3 起改了也沒用，你的是 07/2024</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c9">
+      <h2>電瓶 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">電瓶容量</span><span class="pill ok">適用</span></div>
+        <div class="oe">Battery capacity</div>
+        <p class="od">12V 電瓶容量。只有換電瓶時才改，改完還要用 BimmerLink 登記換電瓶。</p>
+        <dl><dt>可選</dt><dd>20 Ah、50 Ah、60 Ah、69 Ah、70 Ah、80 Ah、90 Ah、105 Ah</dd><dt>需要</dt><dd>引擎電腦 DME</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">電瓶種類</span><span class="pill ok">適用</span></div>
+        <div class="oe">Battery type</div>
+        <p class="od">12V 電瓶種類。只有換電瓶時才改，改完還要用 BimmerLink 登記。</p>
+        <dl><dt>可選</dt><dd>AGM、EFB、鉛酸、鋰電池</dd><dt>需要</dt><dd>引擎電腦 DME</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c10">
+      <h2>煞車力道顯示 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">煞車力道顯示：觸發減速度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Brake Force Display activation brake force</div>
+        <p class="od">煞車多用力時，煞車燈會用閃爍等方式警示後車。</p>
+        <dl><dt>可選</dt><dd>輕煞（5 m/s²）、中煞（7 m/s²）、重煞（8 m/s²）</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">煞車力道顯示：觸發車速</span><span class="pill ok">適用</span></div>
+        <div class="oe">Brake Force Display activation speed</div>
+        <p class="od">車速多少以上才啟動上一項。</p>
+        <dl><dt>可選</dt><dd>5 km/h、10 km/h、20 km/h、30 km/h、40 km/h、50 km/h</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c11">
+      <h2>CarPlay <span class="cc">1</span></h2>
+      <ul class="opts">
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">CarPlay 全螢幕</span><span class="pill no">不適用</span></div>
+        <div class="oe">CarPlay fullscreen mode</div>
+        <p class="od">CarPlay 用全螢幕顯示。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c12">
+      <h2>日行燈 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">iDrive 裡的日行燈開關</span><span class="pill ok">適用</span></div>
+        <div class="oe">Checkbox daytime running light</div>
+        <p class="od">在 iDrive 燈光設定裡顯示日行燈開關。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">尾燈當日行燈</span><span class="pill ok">適用</span></div>
+        <div class="oe">Daytime running light tail lights</div>
+        <p class="od">日行燈亮時，尾燈也一起亮。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c13">
+      <h2>iDrive 顯示 <span class="cc">11</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">專輯封面（Cover Artwork）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Cover Artwork</div>
+        <p class="od">官方只有開／關，沒有說明。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">完整顯示簡訊</span><span class="pill no">不適用</span></div>
+        <div class="oe">Display full text messages</div>
+        <p class="od">行駛中也完整顯示簡訊內容。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">引擎聲浪選單</span><span class="pill ok">適用</span></div>
+        <div class="oe">Engine sound menu</div>
+        <p class="od">打開可以選擇引擎聲浪設定的選單。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">倒車鏡頭拖車勾放大</span><span class="pill no">不適用</span></div>
+        <div class="oe">Rear view camera zoom</div>
+        <p class="od">倒車鏡頭放大到拖車勾。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">保養紀錄</span><span class="pill no">不適用</span></div>
+        <div class="oe">Service history</div>
+        <p class="od">在 iDrive 裡顯示保養紀錄。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">開機動畫</span><span class="pill ok">適用</span></div>
+        <div class="oe">Start animation</div>
+        <p class="od">iDrive 開機動畫：預設、BMW、M、ALPINA、BMW i、Rolls-Royce。不是每次發動都會看到。</p>
+        <dl><dt>可選</dt><dd>預設、BMW、M variant 1、ALPINA、BMW i、Rolls-Royce</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">開機動畫</span><span class="pill no">不適用</span></div>
+        <div class="oe">Start animation</div>
+        <p class="od">NBT EVO 主機版本的開機動畫。</p>
+        <dl><dt>可選</dt><dd>ALPINA、BMW i、Connected Drive、M variant 1、M variant 2、MINI John Cooper Works、MINI variant 1、MINI variant 2、Rolls-Royce</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">開機畫面</span><span class="pill no">不適用</span></div>
+        <div class="oe">Start screen</div>
+        <p class="od">開機時顯示動畫或歡迎畫面。</p>
+        <dl><dt>可選</dt><dd>動畫、歡迎畫面</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">胎壓顯示內容</span><span class="pill ok">適用</span></div>
+        <div class="oe">Tire pressure control</div>
+        <p class="od">iDrive 胎壓頁顯示：只顯示胎壓、胎壓加溫度、不顯示。要有胎壓感測器。</p>
+        <dl><dt>可選</dt><dd>只顯示胎壓、胎壓和溫度、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">音量彈出視窗</span><span class="pill ok">適用</span></div>
+        <div class="oe">Volume popup</div>
+        <p class="od">調音量時顯示或不顯示彈出視窗。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">xView 顯示</span><span class="pill ok">適用</span></div>
+        <div class="oe">xView display</div>
+        <p class="od">顯示車身傾角、俯仰角和 xDrive 前後動力分配。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c14">
+      <h2>儀表板顯示 <span class="cc">13</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">平均值自動歸零</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Average values reset</div>
+        <p class="od">平均車速、平均油耗多久自動歸零：4 小時、8 小時、每次行駛、永不。</p>
+        <dl><dt>可選</dt><dd>4 小時後、8 小時後、每次行駛後、永不</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">柴油 Logo</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Diesel logo</div>
+        <p class="od">開／關儀表上的柴油 Logo。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">行車電腦數位時速</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Digital speed in board computer</div>
+        <p class="od">儀表「行車電腦」資訊頁多一頁數字車速；用方向燈撥桿上的按鈕切換到那一頁。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">行車電腦空白頁</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Empty menu item in board computer</div>
+        <p class="od">行車電腦多一個空白頁。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">油耗顯示上限</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Fuel consumption display maximum value</div>
+        <p class="od">油耗表的最大刻度。</p>
+        <dl><dt>可選</dt><dd>20 l/100km、30 l/100km</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">油耗顯示上限</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Fuel consumption display maximum value</div>
+        <p class="od">油耗表的最大刻度。</p>
+        <dl><dt>可選</dt><dd>15 l/100km、20 l/100km、30 l/100km</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">儀表版面</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Layout</div>
+        <p class="od">儀表整體風格：標準、M Sport、M、M Performance（160／200 mph 兩種）、ALPINA、M 換檔燈。油電車不完全相容。</p>
+        <dl><dt>可選</dt><dd>ALPINA、M、M Performance up to 160 mph、M Performance up to 200 mph、M Sport、M with shift lights、標準</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">儀表中央 Logo</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Logo</div>
+        <p class="od">儀表中央顯示的 Logo，例如 M、M340i、ALPINA，或不顯示。</p>
+        <dl><dt>可選</dt><dd>ALPINA、eDrive、i、M、M Sport、M2、M2 Competition、M3、M3 Competition、M3 CS、M4、M4 Competition、M4 CS、M4 CSL、M5、M5 Competition、M5 CS、M8、M8 Competition、M35i、M40d、M40i、M50d、M50i、M135i、M140i、M235i、M240i、M340d、M340i、M440d、M440i、M550d、M550i、M650d、M650i、M760i、M760Li、M850d、M850i、M860i、No logo、V12、X1 M35i、X1 M40i、X2 M35i、X2 M40i、X3 M、X3 M Competition、X3 M40d、X3 M40i、X4 M、X4 M Competition、X4 M40d、X4 M40i、X5 M、X5 M Competition、X5 M50d、X5 M50i、X6 M、X6 M Competition、X6 M50d、X6 M50i、X7 M50d、X7 M50i、X7 M60i、Z4 M40i</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">M Performance Logo</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">M Performance logo</div>
+        <p class="od">儀表右下角的車型 M Performance Logo。</p>
+        <dl><dt>可選</dt><dd>關、135i、140i、235i、240i、340i、50d、550d、Plugin Hybrid Electric Vehicle、X2 M40i</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">轉速紅線</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Redline Tachometer</div>
+        <p class="od">轉速表紅線位置。5,000／6,000／6,500 轉只能搭配 M Performance、M Sport、標準版面；7,200／7,500 只能搭配 M 版面。</p>
+        <dl><dt>可選</dt><dd>5,000 RPM、6,000 RPM、6,500 RPM、7,200 RPM、7,500 RPM</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">數位時速更新頻率</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Refresh rate digital speed</div>
+        <p class="od">儀表數字車速每秒更新幾次。</p>
+        <dl><dt>可選</dt><dd>每秒 2 次、每秒 5 次、每秒 10 次</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">儀表開機 Logo</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Start logo</div>
+        <p class="od">儀表開機時中央顯示的 Logo。</p>
+        <dl><dt>可選</dt><dd>50d、135i、140i、235i、240i、340i、AG、M Performance、M2、M2 Competition、M2 CS、M3、M4、M4 GTS、Plugin Hybrid Electric Vehicle、X2 M35i</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">儀表胎壓小工具</span><span class="pill ok">適用</span></div>
+        <div class="oe">Tire widget</div>
+        <p class="od">在儀表上顯示胎壓和胎溫。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c15">
+      <h2>車門／車窗 <span class="cc">6</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">自動關天窗（1／2）</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Close roof automatically (1 of 2)</div>
+        <p class="od">下雨或 6 小時後自動關閉或掀起天窗。要和下一項一起改；改完到 iDrive「車輛 → 設定 → 車門／進入車輛」打開。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>開（關閉）、開（掀起）</dd><dt>需要</dt><dd>車頂功能模組 FZD_35</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">自動關天窗（2／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Close roof automatically (2 of 2)</div>
+        <p class="od">同上一項，兩項都要改。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">引擎運轉中鎖車按喇叭</span><span class="pill ok">適用</span></div>
+        <div class="oe">Horn signal when locking the car with engine running</div>
+        <p class="od">開／關引擎沒熄火就鎖車時的喇叭提醒。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">起步後自動上鎖</span><span class="pill ok">適用</span></div>
+        <div class="oe">Lock after pulling away</div>
+        <p class="od">在 iDrive 設定裡顯示「起步後自動上鎖」選項。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">自動重新上鎖時間</span><span class="pill ok">適用</span></div>
+        <div class="oe">Time until automatic lock</div>
+        <p class="od">解鎖後在這段時間內沒開門，車子會自動再鎖上。</p>
+        <dl><dt>可選</dt><dd>10 seconds、30 seconds、1 minute、2 minutes、5 minutes、10 minutes</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">開門時中斷車窗升降</span><span class="pill ok">適用</span></div>
+        <div class="oe">Window lifter interruption when opening a door</div>
+        <p class="od">開車門時，正在升降的車窗會停下來。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c16">
+      <h2>駕駛輔助 <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">輔助駕駛 3D 畫面</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Assisted Driving View</div>
+        <p class="od">儀表上用簡化 3D 畫面顯示周圍車流和啟動中的輔助系統。要有 ACC 主動車距；改完到 iDrive「車輛 → 設定 → 顯示 → 儀表」打開。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">變換車道輔助（1／3）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Lane Change Assistant (1 of 3)</div>
+        <p class="od">有「Driving Assistant Professional」且訂車資料有「8TR」的車才能用，三項都要改。部分國家有法規限制。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">變換車道輔助（2／3）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Lane Change Assistant (2 of 3)</div>
+        <p class="od">同上，三項都要改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">變換車道輔助（3／3）</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Lane Change Assistant (3 of 3)</div>
+        <p class="od">同上，三項都要改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>選配系統模組 SAS2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">速限警示</span><span class="pill ok">適用</span></div>
+        <div class="oe">Speed Limit Warning</div>
+        <p class="od">開／關速限警示，包含超速時的聲音提醒。部分國家有法規限制。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c17">
+      <h2>駕駛模式 <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">加入 COMFORT+ 模式（1／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">COMFORT+ driving mode (1 of 2)</div>
+        <p class="od">給原廠沒有 COMFORT+ 的車加上這個模式；兩項都要改，改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">加入 COMFORT+ 模式（2／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">COMFORT+ driving mode (2 of 2)</div>
+        <p class="od">同上一項。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">開機預設駕駛模式</span><span class="pill ok">適用</span></div>
+        <div class="oe">Default driving mode</div>
+        <p class="od">發動時預設的駕駛模式。官方建議汽油車 23-3 以後設成 SPORT INDIVIDUAL 來避開自動熄火（見上方說明）。</p>
+        <dl><dt>可選</dt><dd>ADAPTIVE、COMFORT、COMFORT INDIVIDUAL、COMFORT+、ECO PRO、ECO PRO INDIVIDUAL、ECO PRO+、ELECTRIC、ELECTRIC INDIVIDUAL、HYBRID、HYBRID ECO、SPORT、SPORT (Hybrid)、SPORT INDIVIDUAL、SPORT INDIVIDUAL (Hybrid)</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">加入 SPORT+ 模式（1／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">SPORT+ driving mode (1 of 2)</div>
+        <p class="od">給原廠沒有 SPORT+ 的車加上這個模式；兩項都要改。原廠已經有 SPORT+ 就不要改。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">加入 SPORT+ 模式（2／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">SPORT+ driving mode (2 of 2)</div>
+        <p class="od">同上一項。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c18">
+      <h2>低油量警告 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">低油量警告 1</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Low fuel warning 1</div>
+        <p class="od">剩多少續航里程時，持續顯示低油量警告。</p>
+        <dl><dt>可選</dt><dd>10 kilometers、10 miles、20 kilometers、20 miles、30 kilometers、30 miles、40 kilometers、50 kilometers、關</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1 或 儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">低油量警告 2</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Low fuel warning 2</div>
+        <p class="od">剩多少續航里程時，短暫顯示低油量警告。</p>
+        <dl><dt>可選</dt><dd>40 miles、50 kilometers、50 miles、60 kilometers、70 kilometers、80 kilometers、90 kilometers、關</dd><dt>需要</dt><dd>儀表 KOMBI_CT_RD1 或 儀表 DKOMBI4</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c19">
+      <h2>燈光 <span class="cc">6</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">自動大燈作用位置</span><span class="pill ok">適用</span></div>
+        <div class="oe">Automatic light control</div>
+        <p class="od">大燈開關在哪個位置時自動大燈會作用；不想在「0」時亮近光燈就選「只在 A」。</p>
+        <dl><dt>可選</dt><dd>只在 A、A 和 0</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">允許關閉外部燈光</span><span class="pill ok">適用</span></div>
+        <div class="oe">Exterior lighting switch-off allowed</div>
+        <p class="od">引擎運轉時也能把外部燈光全關。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">開遠燈時關霧燈</span><span class="pill ok">適用</span></div>
+        <div class="oe">Fog lights off with high beam</div>
+        <p class="od">開遠燈時自動關霧燈。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">霧燈搭配定位燈</span><span class="pill ok">適用</span></div>
+        <div class="oe">Fog lights with parking lights</div>
+        <p class="od">只開定位燈時也能開霧燈。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">緊急煞車後開危險警示燈</span><span class="pill ok">適用</span></div>
+        <div class="oe">Hazard warning signal after emergency braking</div>
+        <p class="od">緊急煞車後自動打開危險警示燈。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">雨量／光線感應靈敏度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rain-light-sensor sensitivity</div>
+        <p class="od">影響自動雨刷和自動大燈的靈敏度。</p>
+        <dl><dt>可選</dt><dd>不靈敏、一般、靈敏、很靈敏</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c20">
+      <h2>後視鏡 <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">倒車時右後視鏡下翻</span><span class="pill ok">適用</span></div>
+        <div class="oe">Automatic mirror tilt</div>
+        <p class="od">打倒檔時右邊後視鏡自動往下翻。要有電動摺疊後視鏡，車門上的後視鏡選擇鈕要撥在駕駛側。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">倒車下翻角度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Automatic mirror tilt value</div>
+        <p class="od">上一項往下翻的幅度。</p>
+        <dl><dt>可選</dt><dd>10%、20%、30%、40%、50%、59%、60%、63%、70%、71%、72%、80%、90%、91%、93%、100%</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">長按鎖車時收後視鏡</span><span class="pill ok">適用</span></div>
+        <div class="oe">Fold mirrors with convenient closing</div>
+        <p class="od">用便利關閉（長按鎖車）時自動收後視鏡。要有電動摺疊後視鏡，敞篷車不適用。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">方向盤加熱自動開（2／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Steering wheel heating automatic activation (2 of 2)</div>
+        <p class="od">外面溫度低於設定值時自動開方向盤加熱；要和 iDrive 那一項一起改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">長按解鎖時展開後視鏡</span><span class="pill ok">適用</span></div>
+        <div class="oe">Unfold mirrors with convenient opening</div>
+        <p class="od">用便利開啟（長按解鎖）時自動展開後視鏡。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c21">
+      <h2>方向燈 <span class="cc">1</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">方向燈輕撥閃 5 次</span><span class="pill ok">適用</span></div>
+        <div class="oe">One-touch turn signal 5 times</div>
+        <p class="od">在 iDrive 外部燈光設定裡多出「閃 5 次」選項。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c22">
+      <h2>PDC 停車雷達 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">PDC／環景自動關閉距離</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">PDC/Top View distance switch-off threshold</div>
+        <p class="od">開過多少距離後自動關掉 PDC 雷達和環景。</p>
+        <dl><dt>可選</dt><dd>10 m、20 m、30 m、40 m、50 m、100 m、150 m、200 m、250 m</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">PDC／環景自動關閉車速</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">PDC/Top View speed switch-off threshold</div>
+        <p class="od">超過多少車速後自動關掉 PDC 雷達和環景。</p>
+        <dl><dt>可選</dt><dd>5 km/h、10 km/h、15 km/h、20 km/h、30 km/h、35 km/h、40 km/h、50 km/h</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c23">
+      <h2>倒車鏡頭 <span class="cc">2</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">倒車鏡頭自動關閉距離</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Rear view camera distance switch-off threshold</div>
+        <p class="od">開過多少距離後自動關掉倒車鏡頭。</p>
+        <dl><dt>可選</dt><dd>10 m、20 m、30 m、40 m、50 m、100 m、150 m、200 m、250 m</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">倒車鏡頭自動關閉車速</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Rear view camera speed switch-off threshold</div>
+        <p class="od">超過多少車速後自動關掉倒車鏡頭。</p>
+        <dl><dt>可選</dt><dd>5 km/h、10 km/h、14 km/h、15 km/h、20 km/h、30 km/h、36 km/h、40 km/h、50 km/h</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c24">
+      <h2>安全帶提醒 <span class="cc">5</span></h2>
+      <ul class="opts">
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">發動後第一次安全帶提示音</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Initial seat belt reminder after start</div>
+        <p class="od">開／關發動後的第一次安全帶提示音。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">駕駛座安全帶指示燈</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Seat belt indicator driver seat</div>
+        <p class="od">開／關儀表上駕駛座的安全帶指示燈。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">乘客座安全帶指示燈</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Seat belt indicator passenger seat</div>
+        <p class="od">開／關儀表上乘客座的安全帶指示燈。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">駕駛座安全帶提醒</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Seat belt reminder driver seat</div>
+        <p class="od">開／關駕駛座的安全帶聲音和燈號提醒。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">乘客座安全帶提醒</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Seat belt reminder passenger seat</div>
+        <p class="od">開／關乘客座的安全帶聲音和燈號提醒。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>安全氣囊模組 ACSM_5</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c25">
+      <h2>座椅加熱／通風 <span class="cc">17</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅背加熱 1 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front backrests temperature level 1</div>
+        
+        <dl><dt>可選</dt><dd>30 °C、31 °C、32 °C、33 °C、34 °C、35 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅背加熱 2 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front backrests temperature level 2</div>
+        
+        <dl><dt>可選</dt><dd>36 °C、37 °C、38 °C、39 °C、40 °C、41 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅背加熱 3 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front backrests temperature level 3</div>
+        
+        <dl><dt>可選</dt><dd>42 °C、43 °C、44 °C、45 °C、46 °C、47 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅墊加熱 1 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front seats temperature level 1</div>
+        
+        <dl><dt>可選</dt><dd>30 °C、31 °C、32 °C、33 °C、34 °C、35 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅墊加熱 2 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front seats temperature level 2</div>
+        
+        <dl><dt>可選</dt><dd>35 °C、36 °C、37 °C、38 °C、39 °C、40 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座椅墊加熱 3 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Front seats temperature level 3</div>
+        
+        <dl><dt>可選</dt><dd>41 °C、42 °C、43 °C、44 °C、45 °C、46 °C、47 °C、48 °C、49 °C、50 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅背加熱 1 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear backrests temperature level 1</div>
+        
+        <dl><dt>可選</dt><dd>30 °C、31 °C、32 °C、33 °C、34 °C、35 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅背加熱 2 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear backrests temperature level 2</div>
+        
+        <dl><dt>可選</dt><dd>36 °C、37 °C、38 °C、39 °C、40 °C、41 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅背加熱 3 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear backrests temperature level 3</div>
+        
+        <dl><dt>可選</dt><dd>42 °C、43 °C、44 °C、45 °C、46 °C、47 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅墊加熱 1 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear seats temperature level 1</div>
+        
+        <dl><dt>可選</dt><dd>30 °C、31 °C、32 °C、33 °C、34 °C、35 °C、36 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅墊加熱 2 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear seats temperature level 2</div>
+        
+        <dl><dt>可選</dt><dd>35 °C、36 °C、37 °C、38 °C、39 °C、40 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座椅墊加熱 3 段溫度</span><span class="pill ok">適用</span></div>
+        <div class="oe">Rear seats temperature level 3</div>
+        
+        <dl><dt>可選</dt><dd>40 °C、41 °C、42 °C、43 °C、44 °C、45 °C、46 °C、47 °C、48 °C、49 °C</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">座椅加熱自動開（2／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Seat heating automatic activation (2 of 2)</div>
+        <p class="od">外面溫度低於設定值時自動開座椅加熱：全部座位、駕駛座、前座。要和 iDrive 那一項一起改。</p>
+        <dl><dt>可選</dt><dd>全部座位、駕駛座、前座、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">前座加熱自動開（1／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Seat heating front automatic activation (1 of 2)</div>
+        <p class="od">iDrive 這一半；要和上一項一起改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後座加熱自動開（1／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Seat heating rear automatic activation (1 of 2)</div>
+        <p class="od">iDrive 這一半；要和「座椅加熱自動開（2／2）」一起改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">記住座椅加熱／通風</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Seat heating/cooling setting memory</div>
+        <p class="od">座椅加熱、通風設定記住多久：15 分鐘、24 小時、不記住、永久。</p>
+        <dl><dt>可選</dt><dd>15 分鐘、24 小時、不記住、永久</dd><dt>需要</dt><dd>駕駛座椅模組 CFAS_S15 或 乘客座椅模組 CBFS_S15</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">方向盤加熱自動開（1／2）</span><span class="pill ok">適用</span></div>
+        <div class="oe">Steering wheel heating automatic activation (1 of 2)</div>
+        <p class="od">iDrive 這一半；要和「方向盤加熱自動開（2／2）」一起改。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c26">
+      <h2>運動顯示 <span class="cc">4</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">G 值表最大刻度</span><span class="pill ok">適用</span></div>
+        <div class="oe">G-Meter maximum value</div>
+        <p class="od">運動顯示 G 值表的最大刻度。</p>
+        <dl><dt>可選</dt><dd>0.8 g、0.9 g、1.0 g、1.2 g、1.5 g、1.8 g、2.0 g</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">運動顯示</span><span class="pill no">不適用</span></div>
+        <div class="oe">Sport displays</div>
+        <p class="od">開／關 iDrive 運動顯示。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">運動顯示顏色</span><span class="pill no">不適用</span></div>
+        <div class="oe">Sport displays color</div>
+        <p class="od">運動顯示用橙色或紅色。</p>
+        <dl><dt>可選</dt><dd>橙、紅</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">運動顯示內容</span><span class="pill ok">適用</span></div>
+        <div class="oe">Sport displays values</div>
+        <p class="od">運動顯示要顯示哪些數值：G 值、馬力、扭力、油溫、增壓。依車款不一定每項都能用。</p>
+        <dl><dt>可選</dt><dd>G-meter, power, torque, oil temperature, boost pressure、關、Power, torque</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c27">
+      <h2>方向盤加熱 <span class="cc">1</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">記住方向盤加熱</span><span class="pill ok">適用</span></div>
+        <div class="oe">Steering wheel heating memory</div>
+        <p class="od">方向盤加熱設定記住多久，下次發動時恢復。</p>
+        <dl><dt>可選</dt><dd>15 分鐘、24 小時、不記住、永久</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c28">
+      <h2>尾門 <span class="cc">9</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">後車廂開啟延遲</span><span class="pill ok">適用</span></div>
+        <div class="oe">Boot lid opening delay</div>
+        <p class="od">用遙控器開後車廂時要按多久，加長可以避免誤開。</p>
+        <dl><dt>可選</dt><dd>0.5 seconds、0.7 seconds、1 second、2 seconds、3 seconds、4 seconds、5 seconds、10 seconds、不延遲</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">車內按鈕關尾門免長按</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Close tailgate with button in the interior without long press</div>
+        <p class="od">用車內按鈕關電動尾門時，不用長按。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">遙控器關尾門免長按</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Close tailgate with the remote control without long press</div>
+        <p class="od">用遙控器關電動尾門時，不用長按。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">解鎖後才能開尾門</span><span class="pill ok">適用</span></div>
+        <div class="oe">Open tailgate after unlock only</div>
+        <p class="od">要先用遙控器解鎖才能打開尾門。iDrive 裡尾門按鈕要設成「尾門」。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">遙控器尾門按鈕功能</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Tailgate function remote control</div>
+        <p class="od">遙控器尾門鍵：只能開，或開和關。</p>
+        <dl><dt>可選</dt><dd>開門、開和關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">車內尾門按鈕往上拉的功能</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Tailgate function when pulling the button in the interior</div>
+        <p class="od">車內尾門按鈕往上拉時：關門或停用。</p>
+        <dl><dt>可選</dt><dd>關門、停用</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">車內尾門按鈕往下按的功能</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Tailgate function when pushing the button in the interior</div>
+        <p class="od">車內尾門按鈕往下按時：停用、開門、開和關。</p>
+        <dl><dt>可選</dt><dd>停用、開門、開和關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">遙控關尾門時的警示音</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Warning sound when closing the tailgate with remote control</div>
+        <p class="od">用遙控器關尾門時發出警示音。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">車內按鈕關尾門時的警示音</span><span class="pill chk">看車上模組</span></div>
+        <div class="oe">Warning sound when closing the tailgate with the button in the interior</div>
+        <p class="od">用車內按鈕關尾門時發出警示音。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>電動尾門模組 HKFM_2015</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c29">
+      <h2>影片 <span class="cc">3</span></h2>
+      <ul class="opts">
+      <li class="opt s-no" data-s="no">
+        <div class="oh"><span class="on">更多影片格式</span><span class="pill no">不適用</span></div>
+        <div class="oe">Additional video codecs and formats</div>
+        <p class="od">支援 Ogg、Xvid、VCD 影片格式。</p>
+        <dl><dt>可選</dt><dd>開</dd><dt>需要</dt><dd>NBT EVO 主機</dd><dt>備註</dt><dd>只給 NBT EVO 主機，你的是 MGU</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">行進間看影片</span><span class="pill ok">適用</span></div>
+        <div class="oe">Video in motion</div>
+        <p class="od">開啟行駛中看影片。改完請看 App 上顯示的說明。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">USB 播放影片</span><span class="pill ok">適用</span></div>
+        <div class="oe">Video via USB</div>
+        <p class="od">開啟從 USB 隨身碟播放影片。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c30">
+      <h2>警告畫面 <span class="cc">3</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">關掉攝影機警告畫面</span><span class="pill ok">適用</span></div>
+        <div class="oe">Camera warning</div>
+        <p class="od">關掉使用攝影機時跳出的警告。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">關掉夜視警告畫面</span><span class="pill ok">適用</span></div>
+        <div class="oe">Night vision warning</div>
+        <p class="od">關掉使用夜視攝影機時跳出的警告。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">關掉開機警告畫面</span><span class="pill ok">適用</span></div>
+        <div class="oe">Warning at startup</div>
+        <p class="od">關掉 iDrive 開機時跳出的警告（免責聲明）。改回要用備份還原。</p>
+        <dl><dt>可選</dt><dd>關</dd><dt>需要</dt><dd>iDrive 主機（MGU） 或 NBT EVO 主機</dd></dl>
+      </li>
+      </ul>
+    </section>
+    <section class="cat" id="c31">
+      <h2>迎賓燈 <span class="cc">1</span></h2>
+      <ul class="opts">
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">迎賓燈只在天黑時亮</span><span class="pill ok">適用</span></div>
+        <div class="oe">Welcome Light in darkness only</div>
+        <p class="od">開／關「只在天黑時才亮迎賓燈」。</p>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>車身控制模組 BDC_BODY3</dd></dl>
+      </li>
+      </ul>
+    </section>
+  </div>
+  <footer>
+    <p>來源：<a href="https://bimmercode.app/vehicles/g20/" target="_blank" rel="noopener">BimmerCode 官方 G20/G21 支援頁</a>（2026-11-28 抓取，原文英文；中文是照原文翻的，沒有加推測）。官方頁面會更新，以 App 裡實際顯示的為準。</p>
+    <p>非 BMW 官方。coding 風險自負、僅限自己的車。</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,$=function(i){return document.getElementById(i)};
+  function press(a,b){a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false')}
+  function setTheme(t){root.setAttribute('data-theme',t);t==='light'?press($('t-light'),$('t-dark')):press($('t-dark'),$('t-light'));try{localStorage.setItem('full.theme',t)}catch(e){}}
+  $('t-light').onclick=function(){setTheme('light')};$('t-dark').onclick=function(){setTheme('dark')};
+  var T='light';try{T=localStorage.getItem('full.theme')||'light'}catch(e){}setTheme(T);
+  var list=$('list');
+  function setF(f){list.classList.toggle('hide-no',f==='mine');f==='mine'?press($('f-mine'),$('f-all')):press($('f-all'),$('f-mine'));try{localStorage.setItem('full.filter',f)}catch(e){}}
+  $('f-all').onclick=function(){setF('all')};$('f-mine').onclick=function(){setF('mine')};
+  var F='all';try{F=localStorage.getItem('full.filter')||'all'}catch(e){}setF(F);
+})();
+</script>
+
+</body>
+</html>
