@@ -182,6 +182,21 @@
 草莓粉 FE 29 45
 珊瑚粉 FE 60 34
 深粉紅 FE 03 4A
+-- 紫色系（已校正）
+淡紫 D7 FE D7
+丁香淺紫 C9 EF FE
+薰衣草紫（淺） A3 FE C5
+藕紫 CF C2 FE
+鳶尾紫 53 4E FE
+中紫 69 5A FE
+藍紫羅蘭 55 0D FE
+寶石紫 86 57 FE
+葡萄紫（深色） 28 0A 63
+電光紫 84 00 FE
+紫紅（深色） 91 03 3C
+梅紫 FE C0 FE
+蘭花紫 FE 5B F4
+莓果紫（深色） 45 18 3C
 -- 藍綠色系（已校正）
 青色 00 FE A3
 土耳其藍 0B FE 8A
@@ -273,7 +288,7 @@
   $('t-light').onclick=function(){setTheme('light')};$('t-dark').onclick=function(){setTheme('dark')};
   var T='light';try{T=localStorage.getItem('rgb.theme')||'light'}catch(e){}setTheme(T);
 
-  var grid=$('grid'), inp=$('in'), DEF=inp.value, KEY='rgb.input.v6';
+  var grid=$('grid'), inp=$('in'), DEF=inp.value, KEY='rgb.input.v7';
   try{var saved=localStorage.getItem(KEY);if(saved)inp.value=saved}catch(e){}
 
   function parse(line){
