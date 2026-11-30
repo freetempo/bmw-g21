@@ -160,6 +160,28 @@
 矢車菊藍 26 8C FE
 淺鋼藍 80 FE D8
 長春花藍 99 EF FE
+-- 更多淺藍色（已校正）
+霧藍 6E FE E4
+水晶藍 35 FE F8
+淡湖藍 3E FE C9
+海霧藍 6A FE EB
+冰晶藍 70 FE CA
+薄荷藍 48 FE A0
+珍珠藍 80 FE BF
+天青藍 25 D9 FE
+-- 粉紅色系（已校正）
+淺粉紅 FE B9 87
+粉紅（標準） FE D0 98
+櫻花淺粉 FE FC B6
+嬰兒粉 FE EC 97
+薰衣草粉 FE AD AA
+桃粉 FE 6D 67
+亮粉 FE 5D 86
+熱粉紅（Hot Pink） FE 38 74
+玫瑰粉 FE 34 5D
+草莓粉 FE 29 45
+珊瑚粉 FE 60 34
+深粉紅 FE 03 4A
 -- 藍綠色系（已校正）
 青色 00 FE A3
 土耳其藍 0B FE 8A
@@ -251,7 +273,7 @@
   $('t-light').onclick=function(){setTheme('light')};$('t-dark').onclick=function(){setTheme('dark')};
   var T='light';try{T=localStorage.getItem('rgb.theme')||'light'}catch(e){}setTheme(T);
 
-  var grid=$('grid'), inp=$('in'), DEF=inp.value, KEY='rgb.input.v5';
+  var grid=$('grid'), inp=$('in'), DEF=inp.value, KEY='rgb.input.v6';
   try{var saved=localStorage.getItem(KEY);if(saved)inp.value=saved}catch(e){}
 
   function parse(line){
