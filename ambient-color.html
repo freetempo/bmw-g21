@@ -215,14 +215,16 @@
 
     <div class="card">
       <h3><span class="zh">3 · 進 Expert Mode 找到色彩表</span><span class="en">3 · Expert Mode → color table</span></h3>
-      <p class="zh">切到 <b>Expert Mode（專家模式）</b>，照這個路徑：</p>
-      <p class="en">Switch to <b>Expert Mode</b> and follow this path:</p>
+      <p class="zh">色碼在 <b>360A</b> 這個功能裡。實際操作順序：</p>
+      <p class="en">The colour table lives in function <b>360A</b>. Order of taps:</p>
       <div class="path">
-        <div><span class="s">ECU&nbsp;&nbsp;&nbsp;</span> → <b>BDC_BODY3</b></div>
-        <div><span class="s">func&nbsp;&nbsp;</span> → <span class="a">360A</span>/LIC_LCI_COLOR_LIBRARY_DATA</div>
-        <div><span class="s">func&nbsp;&nbsp;</span> → <span class="a">360D</span>/LIC_LCI_COLOR_PROFILES_DATA</div>
-        <div><span class="s">pick&nbsp;&nbsp;</span> → <b>G20G21G26G28G80_Lichpacket_code1</b></div>
+        <div><span class="s">1 模組&nbsp;</span> → <b>BDC_BODY3</b>（車身控制模組）→ 點「Expert mode」</div>
+        <div><span class="s">2 功能&nbsp;</span> → <span class="a">360A</span> LicLciColorLibrary</div>
+        <div><span class="s">3 參數&nbsp;</span> → LIC_LCI_COLOR_LIBRARY_DATA</div>
+        <div><span class="s">4 目前值</span> → 舊版軟體顯示 <b>G20G21G26G28G80_Lichtpaket_code1</b>，點進去改 byte</div>
       </div>
+      <p class="muted zh"><small><b>「…Lichtpaket_code1」不是一個選單</b>，是這個參數目前的值的名稱（舊版本寫錯成 Lichpacket，已更正）。你的 07/2024 軟體可能顯示不同的名稱，或直接顯示一串 16 進位數字。<b>找不到時先不要改</b>，把 360A 裡看到的畫面截圖對照後再動。另外 <span class="a">360D</span> LicLciColorProfiles 是「選單每一格用哪個基本色」的對照表，只改顏色不用動它。</small></p>
+      <p class="muted en"><small><b>"…Lichtpaket_code1" is not a menu</b> — it is the name of the parameter's current value (previously misspelt "Lichpacket"; fixed). Your 07/2024 software may show a different name or raw hex. <b>If you can't find it, don't edit</b>; screenshot what 360A shows first. 360D LicLciColorProfiles maps menu entries to base colours — leave it alone for colour changes.</small></p>
     </div>
 
     <div class="card">
