@@ -61,7 +61,7 @@
   dl{display:grid;grid-template-columns:auto 1fr;gap:.1rem .6rem;margin:.3rem 0 0;font-size:.82rem}
   dt{color:var(--muted)} dd{margin:0;min-width:0;overflow-wrap:anywhere}
   .pill{font-size:.7rem;font-weight:700;border-radius:999px;padding:.05rem .5rem;white-space:nowrap;flex:none}
-  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.chk{background:var(--warn-bg);color:var(--warn)} .pill.no{background:var(--no-bg);color:var(--no)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.done{background:var(--ok);color:var(--surface)} .pill.chk{background:var(--warn-bg);color:var(--warn)} .pill.no{background:var(--no-bg);color:var(--no)}
   .hide-no .s-no{display:none}
   footer{color:var(--muted);font-size:.8rem;margin-top:2rem}
   footer a{color:var(--muted)}
@@ -75,13 +75,13 @@
   </div>
   <p class="lede">BimmerCode 官方 G20/G21 支援頁上的 <b>142 個選項</b>，全部列出並翻成中文，逐項標出對你的車適不適用：小改前 G21、iDrive 7（MGU 主機）、軟體 07/2024。資料抓取日期 2026-11-28。</p>
   <div class="sum">
-    <div class="ok"><b>73</b><span>適用：你的車已確認有需要的模組</span></div>
-    <div class="chk"><b>49</b><span>看車上模組：連上車後有列出才能改</span></div>
-    <div class="no"><b>20</b><span>不適用或無效</span></div>
+    <div class="ok"><b>77</b><span>適用：你的車已確認有需要的模組（深綠標籤＝已實車確認有效）</span></div>
+    <div class="chk"><b>46</b><span>看車上模組：連上車後有列出才能改</span></div>
+    <div class="no"><b>19</b><span>不適用或無效</span></div>
   </div>
   <div class="note">
     <p><b>「適用」怎麼判斷</b>：只需要 iDrive 主機（MGU）、車身控制模組（BDC_BODY3）或引擎電腦（DME）的項目。你已經成功改過氛圍燈，代表 BDC_BODY3 確定存在。其他模組（儀表、空調、尾門、音響等）要看你的車，連上車後 BimmerCode 只會顯示你的車有的選項。</p>
-    <p><b>Auto Start/Stop</b>：官方說明汽油車 I-level 23-3 起，用寫碼關閉會被車子忽略。官方建議的替代做法：把「開機預設駕駛模式」設成 <b>SPORT INDIVIDUAL</b>，再照自己的喜好調這個模式，這個模式預設不會自動熄火。</p>
+    <p><b>Auto Start/Stop</b>：官方說明汽油車 I-level 23-3 起，用寫碼關閉會被車子忽略。官方建議的替代做法：把「開機預設駕駛模式」設成 <b>SPORT INDIVIDUAL</b>，再照自己的喜好調這個模式，這個模式預設不會自動熄火。<b>你的車實測（2026-11-30）：「記住 Auto Start/Stop 設定」看起來有效</b>，跟官方說法不同，建議多觀察幾天。</p>
     <p><b>軟體版本怎麼看</b>：BimmerCode 連上車 → 點車子圖示 → 「I-Level」→「Current」。</p>
   </div>
   <div class="bar">
@@ -192,29 +192,29 @@
     <section class="cat" id="c4">
       <h2>空調 <span class="cc">4</span></h2>
       <ul class="opts">
-      <li class="opt s-chk" data-s="chk">
-        <div class="oh"><span class="on">按內循環時自動開 AC</span><span class="pill chk">看車上模組</span></div>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">按內循環時自動開 AC</span><span class="pill ok">適用</span></div>
         <div class="oe">AC on in air recirculation mode</div>
         <p class="od">切到內循環時，冷氣壓縮機自動打開。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>你的車有 IHKA_PRO2（記住內外循環已實車確認）</dd></dl>
       </li>
-      <li class="opt s-chk" data-s="chk">
-        <div class="oh"><span class="on">記住內外循環</span><span class="pill chk">看車上模組</span></div>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">記住內外循環</span><span class="pill done">實車有效</span></div>
         <div class="oe">Air circulation setting memory</div>
         <p class="od">下次發動時恢復上次的內外循環設定。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>2026-11-30 實車確認有效</dd></dl>
       </li>
-      <li class="opt s-chk" data-s="chk">
-        <div class="oh"><span class="on">AUTO 切手動時沿用 AUTO 設定</span><span class="pill chk">看車上模組</span></div>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">AUTO 切手動時沿用 AUTO 設定</span><span class="pill ok">適用</span></div>
         <div class="oe">Apply AUTO settings to manual mode</div>
         <p class="od">從 AUTO 切到手動時，沿用 AUTO 當下的設定。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>你的車有 IHKA_PRO2（記住內外循環已實車確認）</dd></dl>
       </li>
-      <li class="opt s-chk" data-s="chk">
-        <div class="oh"><span class="on">自動內循環</span><span class="pill chk">看車上模組</span></div>
+      <li class="opt s-ok" data-s="ok">
+        <div class="oh"><span class="on">自動內循環</span><span class="pill ok">適用</span></div>
         <div class="oe">Automatic Air Recirculation</div>
         <p class="od">開／關自動內循環功能。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>連上車後 BimmerCode 有列出這項才能改</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>空調模組 IHKA_PRO2</dd><dt>備註</dt><dd>你的車有 IHKA_PRO2（記住內外循環已實車確認）</dd></dl>
       </li>
       </ul>
     </section>
@@ -327,16 +327,16 @@
       <h2>Auto Start/Stop 自動熄火 <span class="cc">2</span></h2>
       <ul class="opts">
       <li class="opt s-no" data-s="no">
-        <div class="oh"><span class="on">Auto Start/Stop 自動熄火</span><span class="pill no">無效</span></div>
+        <div class="oh"><span class="on">Auto Start/Stop 自動熄火</span><span class="pill no">官方說無效</span></div>
         <div class="oe">Auto Start Stop function</div>
         <p class="od">開／關自動熄火。⚠ 官方：汽油車 I-level 23-3 起改了也沒用。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>汽油車 I-level 23-3 起改了也沒用，你的是 07/2024</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>官方：汽油車 I-level 23-3 起改了也沒用；你目前只測了「記住設定」那一項</dd></dl>
       </li>
-      <li class="opt s-no" data-s="no">
-        <div class="oh"><span class="on">記住 Auto Start/Stop 設定</span><span class="pill no">無效</span></div>
+      <li class="opt s-chk" data-s="chk">
+        <div class="oh"><span class="on">記住 Auto Start/Stop 設定</span><span class="pill chk">實車看起來有效</span></div>
         <div class="oe">Auto Start Stop function memory</div>
         <p class="od">下次發動時沿用上次的自動熄火設定；ECO PRO 模式會自動再打開。⚠ 同上，汽油車 23-3 起無效。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>汽油車 I-level 23-3 起改了也沒用，你的是 07/2024</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>引擎電腦 DME</dd><dt>備註</dt><dd>官方說汽油車 I-level 23-3 起會被忽略，但你的 07/2024 實車試看起來有效（2026-11-30），持續觀察幾天</dd></dl>
       </li>
       </ul>
     </section>
@@ -764,10 +764,10 @@
       <h2>方向燈 <span class="cc">1</span></h2>
       <ul class="opts">
       <li class="opt s-ok" data-s="ok">
-        <div class="oh"><span class="on">方向燈輕撥閃 5 次</span><span class="pill ok">適用</span></div>
+        <div class="oh"><span class="on">方向燈輕撥閃 5 次</span><span class="pill done">實車有效</span></div>
         <div class="oe">One-touch turn signal 5 times</div>
         <p class="od">在 iDrive 外部燈光設定裡多出「閃 5 次」選項。</p>
-        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd></dl>
+        <dl><dt>可選</dt><dd>開、關</dd><dt>需要</dt><dd>iDrive 主機（MGU）</dd><dt>備註</dt><dd>寫碼後要到 iDrive 外部燈光設定選「5 次」；2026-11-30 實車確認有效</dd></dl>
       </li>
       </ul>
     </section>
