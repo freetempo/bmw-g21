@@ -255,6 +255,62 @@
       <p class="muted en" style="margin-bottom:0">E.g. make the "Bronze" slot pure red <code>#FF0000</code> → fill bytes 18/19/20, 23/24/25, 28/29/30 with <code>FE 00 00</code> (FF caveat in step 5). Zones can differ.</p>
     </div>
 
+    <div class="card">
+      <h3><span class="zh">看懂色彩表：能改什麼、會影響什麼</span><span class="en">Reading the colour table: what you can change</span></h3>
+
+      <p class="grp zh">為什麼 Custom value 有 150 多格</p><p class="grp en">WHY ~150 BYTES</p>
+      <p class="zh">這一區存的是<b>整張色彩表</b>（社群資料寫是 byte 0–151）。每個基本色佔 15 格：三區各 5 格，其中只有 3 格是 RGB，其餘是區域代碼等非顏色資料。6 個基本色約用到 byte 0–90，後面還有色號 06–08 等其他資料。</p>
+      <p class="en">This block holds the <b>whole colour table</b> (community data: bytes 0–151). Each base colour uses 15 bytes: 5 per zone, of which only 3 are RGB; the rest are zone codes and other data. The six base colours span roughly bytes 0–90; later bytes hold colours 06–08 and other data.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th><span class="zh">位置（以「白」為例）</span><span class="en">Bytes (White)</span></th><th><span class="zh">內容</span><span class="en">Content</span></th></tr></thead>
+          <tbody>
+            <tr><td><code>0, 1, 2</code></td><td><span class="zh">非顏色資料（論壇說 RGB 前一格是區域代碼）——不要動</span><span class="en">non-colour (zone code before RGB) — leave alone</span></td></tr>
+            <tr><td><code>3, 4, 5</code></td><td><b><span class="zh">車門＋儀表板＋中控台的 R、G、B</span><span class="en">Doors + dash + console R, G, B</span></b></td></tr>
+            <tr><td><code>6, 7</code></td><td><span class="zh">非顏色資料——不要動</span><span class="en">non-colour — leave alone</span></td></tr>
+            <tr><td><code>8, 9, 10</code></td><td><b><span class="zh">腳踏空間的 R、G、B</span><span class="en">Footwell R, G, B</span></b></td></tr>
+            <tr><td><code>11, 12</code></td><td><span class="zh">非顏色資料——不要動</span><span class="en">non-colour — leave alone</span></td></tr>
+            <tr><td><code>13, 14, 15</code></td><td><b><span class="zh">車頂中控面板的 R、G、B</span><span class="en">Overhead console R, G, B</span></b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted zh"><small>每個顏色真正要改的只有 9 格，6 色最多 54 格；其餘 100 格左右都不要動。這個結構是依位置表和論壇摘要推出來的，不是官方文件。</small></p>
+      <p class="muted en"><small>Only 9 bytes per colour matter (54 max for all six); leave the other ~100 alone. Structure inferred from the offset table and forum summaries, not official docs.</small></p>
+
+      <p class="grp zh">6 個基本色 → 選單 11 個選項</p><p class="grp en">6 BASE COLOURS → 11 MENU ENTRIES</p>
+      <p class="zh">色彩表只存 6 個基本色：<b>白、古銅、橙、藍、綠、紫</b>。選單的 11 個選項是用它們組出來的，所以<b>你能改的是 6 個基本色（每色 3 區），不是 11 個選項各自的顏色</b>：</p>
+      <p class="en">The table holds only 6 base colours: <b>white, bronze, orange, blue, green, lilac</b>. The 11 menu entries are built from them, so <b>you change the 6 base colours (3 zones each), not each of the 11 entries</b>:</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th><span class="zh">改這個基本色</span><span class="en">Change this base colour</span></th><th><span class="zh">選單上會跟著變的</span><span class="en">Menu entries affected</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="zh">古銅</span><span class="en">Bronze</span></td><td><span class="zh">「古銅」和「古銅＋白」的古銅部分</span><span class="en">"Bronze" and the bronze part of "Bronze + White"</span></td></tr>
+            <tr><td><span class="zh">橙</span><span class="en">Orange</span></td><td><span class="zh">「橙」和「橙＋白」的橙色部分</span><span class="en">"Orange" and the orange part of "Orange + White"</span></td></tr>
+            <tr><td><span class="zh">藍</span><span class="en">Blue</span></td><td><span class="zh">「藍」和「藍＋白」的藍色部分</span><span class="en">"Blue" and the blue part of "Blue + White"</span></td></tr>
+            <tr><td><span class="zh">綠</span><span class="en">Green</span></td><td><span class="zh">「綠」和「綠＋白」的綠色部分</span><span class="en">"Green" and the green part of "Green + White"</span></td></tr>
+            <tr><td><span class="zh">紫</span><span class="en">Lilac</span></td><td><span class="zh">「紫」和「紫＋白」的紫色部分</span><span class="en">"Lilac" and the lilac part of "Lilac + White"</span></td></tr>
+            <tr><td><b><span class="zh">白</span><span class="en">White</span></b></td><td><b><span class="zh">「白」，以及全部五個「＋白」的白色部分</span><span class="en">"White" and the white part of all five "+ White" entries</span></b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="dont zh">
+        <li><b>例子</b>：把「藍」改成道奇藍 → 選「藍」亮道奇藍；選「藍＋白」，原本藍的區域變道奇藍，白的區域還是白。沒辦法讓「藍」和「藍＋白」裡的藍是兩種不同的藍。</li>
+        <li><b>想保留白色當搭配色</b>，「白」的 byte 3–15 就不要動。</li>
+        <li><b>最實際的玩法</b>：挑 6 個喜歡的顏色放進 6 個基本色，每色三區可以填一樣，也可以各填不同。</li>
+      </ul>
+      <ul class="dont en">
+        <li><b>Example</b>: make Blue dodger blue → "Blue" lights dodger blue; in "Blue + White" the blue zones turn dodger blue and the white zones stay white. "Blue" and the blue in "Blue + White" can't differ.</li>
+        <li><b>To keep white as the accent</b>, leave White's bytes 3–15 alone.</li>
+        <li><b>Practical approach</b>: pick 6 colours for the 6 base slots; zones can match or differ.</li>
+      </ul>
+
+      <p class="grp zh">「X＋白」怎麼做到某區有顏色、某區白色</p><p class="grp en">HOW "X + WHITE" SPLITS ZONES</p>
+      <p class="zh">另一張表 <span class="a">360D</span> LicLciColorProfiles 存「選單每一格用哪兩個基本色」：22 格 ＝ 11 組，每組兩個色號（00 白、01 古銅、02 橙、03 藍、04 綠、05 紫）。例：「橙＋白」是 <code>02, 00</code>。<b>哪幾區亮第一個色、哪幾區亮第二個色還沒查證</b>，最快是在 iDrive 選「橙＋白」實際看。理論上改 360D 可以把「橙＋白」變成「橙＋藍」，但資料不完整、風險較高，<b>目前不建議動</b>。</p>
+      <p class="en">A second table, <span class="a">360D</span> LicLciColorProfiles, stores which two base colours each menu entry uses: 22 bytes = 11 pairs of colour indices (00 white, 01 bronze, 02 orange, 03 blue, 04 green, 05 lilac). E.g. "Orange + White" is <code>02, 00</code>. <b>Which zones get which colour is unverified</b> — pick "Orange + White" in iDrive and look. Editing 360D could turn it into "Orange + Blue", but data is incomplete and riskier — <b>not recommended for now</b>.</p>
+      <p class="muted zh"><small>你的 07/2024 選單可能跟這份社群整理的 11 項不同（BimmerCode 的 22-07 以後選項提到「象牙白」），以車上實際選單為準。</small></p>
+      <p class="muted en"><small>Your 07/2024 menu may differ from this community list of 11 (BimmerCode's 22-07+ options mention "Ivory"); go by what your car shows.</small></p>
+    </div>
+
     <div class="card risky">
       <h3><span class="zh">5 · ⚠ 兩個坑</span><span class="en">5 · ⚠ Two gotchas</span><span class="pill must zh">重要</span><span class="pill must en">important</span></h3>
       <div class="callout warn" style="margin-top:.2rem">
