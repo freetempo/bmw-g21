@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BimmerCode 實車掃描 2026-12-14 · BMW G21</title>
+<meta name="description" content="2026-12-14 連車錄影整理：12 個模組的目前設定值，以及推薦可改的項目">
+<style>
+  :root{
+    --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f5; --fg:#171a1f; --muted:#5a636f; --line:#d9dee5;
+    --accent:#0066b1; --accent-fg:#ffffff;
+    --ok:#1d7a3e; --ok-bg:#e2f3e8; --warn:#9a6400; --warn-bg:#fbf1dc; --warn-line:#e7cf9a;
+    --fun:#6b4bb0; --fun-bg:#efe9fa; --no:#5a636f; --no-bg:#eceff3; --rec:#0066b1; --rec-bg:#e3effa;
+    --font-sans:"IBM Plex Sans","IBM Plex Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-mono:ui-monospace,"SF Mono",Menlo,monospace;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171c; --surface:#1c2027; --surface-2:#252a33; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --ok:#5cc983; --ok-bg:#16301f; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --fun:#b59cf0; --fun-bg:#2a2340; --no:#9aa4b1; --no-bg:#262b33; --rec:#6db4ea; --rec-bg:#16283a;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171c; --surface:#1c2027; --surface-2:#252a33; --fg:#e7ebf0; --muted:#9aa4b1; --line:#2d333c;
+    --accent:#4a9eda; --accent-fg:#0b1016;
+    --ok:#5cc983; --ok-bg:#16301f; --warn:#e0a84a; --warn-bg:#2f2816; --warn-line:#4d3f1f;
+    --fun:#b59cf0; --fun-bg:#2a2340; --no:#9aa4b1; --no-bg:#262b33; --rec:#6db4ea; --rec-bg:#16283a;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding-block:1.5rem 2.5rem;padding-left:16px;padding-right:16px}
+  .top{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .back{font-size:.85rem;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
+  h1{font-size:1.6rem;line-height:1.25;margin:.3rem 0 .3rem;font-weight:600;flex:1 1 auto;text-wrap:balance}
+  h2{font-size:1.1rem;margin:2rem 0 .6rem;text-wrap:balance}
+  .lede{color:var(--muted);margin:.2rem 0 1rem;max-width:65ch}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+  .toggle button{font:inherit;font-size:.78rem;border:0;background:transparent;color:var(--muted);padding:.3rem .7rem;cursor:pointer}
+  .toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);font-weight:600}
+  button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  code{font-family:var(--font-mono);font-size:.82em;background:var(--surface-2);padding:.05em .35em;border-radius:4px}
+  .jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 0}
+  .jump a{font-size:.82rem;text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .8rem;color:var(--accent)}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem}
+  .fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.75rem .95rem}
+  .fact .k{font-size:.78rem;color:var(--muted)}
+  .fact .v{font-weight:600;margin:.1rem 0}
+  .fact p{margin:0;font-size:.85rem;color:var(--muted)}
+  .fact.warn{border-color:var(--warn-line);background:var(--warn-bg)}
+  .fact.warn .k{color:var(--warn)}
+  ul.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  li.item{display:grid;grid-template-columns:auto 1fr auto;gap:.4rem .75rem;align-items:start;padding:.8rem .95rem;border-bottom:1px solid var(--line)}
+  li.item:last-child{border-bottom:0}
+  li.item input{margin-top:.3rem;width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+  li.item .t{font-weight:600;cursor:pointer}
+  li.item .opt{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+  li.item .why{font-size:.9rem;margin-top:.15rem}
+  li.item input:checked ~ .body .t{text-decoration:line-through;color:var(--muted)}
+  .chg{display:flex;align-items:center;gap:.35rem;font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chg .now{color:var(--muted)}
+  .chg .arr{color:var(--muted)}
+  .chg .to{font-weight:700;color:var(--rec);background:var(--rec-bg);border-radius:999px;padding:0 .55rem}
+  @media (max-width:520px){ li.item{grid-template-columns:auto 1fr} .chg{grid-column:2} }
+  ul.plain{margin:.2rem 0;padding-left:1.1rem}
+  ul.plain li{margin:.25rem 0}
+  .legend{display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.8rem;color:var(--muted);margin:.2rem 0 .7rem}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:.55rem 0;overflow:hidden}
+  summary{cursor:pointer;padding:.7rem .95rem;display:flex;align-items:center;gap:.6rem;font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary .n{margin-left:auto;font-weight:400;font-size:.8rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  td{padding:.55rem .95rem;border-top:1px dashed var(--line);vertical-align:top}
+  td .opt{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+  td.val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--fg)}
+  .b{display:inline-block;font-size:.68rem;font-weight:700;border-radius:999px;padding:0 .45rem;margin-left:.4rem;vertical-align:1px}
+  .b.rec{color:var(--rec);background:var(--rec-bg)}
+  .b.fun{color:var(--fun);background:var(--fun-bg)}
+  .b.done{color:var(--ok);background:var(--ok-bg)}
+  .b.no{color:var(--no);background:var(--no-bg)}
+  .b.chk{color:var(--warn);background:var(--warn-bg)}
+  footer{color:var(--muted);font-size:.8rem;margin-top:2rem}
+  @media (prefers-reduced-motion:reduce){summary::before{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← BMW G21 Coding 筆記</a>
+  <div class="top">
+    <h1>BimmerCode 實車掃描 · 2026-12-14</h1>
+    <span class="toggle" role="group" aria-label="theme">
+      <button id="t-light" aria-pressed="true">☀</button>
+      <button id="t-dark" aria-pressed="false">☾</button>
+    </span>
+  </div>
+  <p class="lede">連上車用 BimmerCode 錄影逐一打開 12 個模組，整理出目前的設定值，以及還可以改、值得改的項目。勾選框會存在這台裝置的瀏覽器，改完可以打勾。</p>
+  <nav class="jump">
+    <a href="#facts">重點發現</a><a href="#rec">推薦改</a><a href="#fun">想玩可改</a><a href="#skip">不建議</a><a href="#all">各模組目前設定</a>
+  </nav>
+
+  <h2 id="facts">重點發現</h2>
+  <div class="facts">
+    <div class="fact"><div class="k">開機最大音量</div><div class="v">已經是 25%</div><p>就是想設的值，不用再改。</p></div>
+    <div class="fact"><div class="k">輔助駕駛畫面</div><div class="v">開啟</div><p>原廠就有，跟實車一致。</p></div>
+    <div class="fact"><div class="k">變換車道輔助</div><div class="v">1／3、2／3、3／3 都開</div><p>BDC、主機、SAS2 三個模組都已改好。</p></div>
+    <div class="fact warn"><div class="k">儀表 Logo</div><div class="v">M3</div><p>車是 320i，如果不是自己刻意選的，要留意一下。</p></div>
+    <div class="fact"><div class="k">行進間看影片</div><div class="v">開啟</div><p>開車時別讓駕駛分心。</p></div>
+    <div class="fact"><div class="k">選配模組</div><div class="v">天窗 FZD_35、電動尾門 HKFM2</div><p>這兩類的選項都可以改。</p></div>
+  </div>
+
+  <h2 id="rec">推薦可以改的</h2>
+  <ul class="list">
+<li class="item">
+  <input type="checkbox" id="r1" aria-label="尾門：遙控關門不用長按 已改">
+  <div class="body"><label for="r1" class="t">尾門：遙控關門不用長按</label>
+  <div class="opt">Close tailgate with the remote control without long press · <code>HKFM2</code></div>
+  <div class="why">按一下鑰匙就關尾門，不用一直按住</div></div>
+  <div class="chg"><span class="now">關</span><span class="arr">→</span><span class="to">開</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="r2" aria-label="尾門：車內按鈕關門不用長按 已改">
+  <div class="body"><label for="r2" class="t">尾門：車內按鈕關門不用長按</label>
+  <div class="opt">Close tailgate with button in the interior without long press · <code>HKFM2</code></div>
+  <div class="why">同上，換成車內按鈕</div></div>
+  <div class="chg"><span class="now">未設定</span><span class="arr">→</span><span class="to">開</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="r3" aria-label="尾燈當日行燈 已改">
+  <div class="body"><label for="r3" class="t">尾燈當日行燈</label>
+  <div class="opt">Daytime running light tail lights · <code>BDC_BODY3</code></div>
+  <div class="why">白天後車比較看得到你，下雨天或隧道口更有幫助</div></div>
+  <div class="chg"><span class="now">關</span><span class="arr">→</span><span class="to">開</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="r4" aria-label="迎賓燈只在天黑時亮 已改">
+  <div class="body"><label for="r4" class="t">迎賓燈只在天黑時亮</label>
+  <div class="opt">Welcome Light in darkness only · <code>BDC_BODY3</code></div>
+  <div class="why">白天解鎖不亮燈</div></div>
+  <div class="chg"><span class="now">關</span><span class="arr">→</span><span class="to">開</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="r5" aria-label="倒車鏡頭關閉速度 已改">
+  <div class="body"><label for="r5" class="t">倒車鏡頭關閉速度</label>
+  <div class="opt">Rear view camera speed switch-off threshold · <code>ACSM_5</code></div>
+  <div class="why">倒車後往前開時畫面不會那麼快消失，停車場來回調整比較方便</div></div>
+  <div class="chg"><span class="now">14 km/h</span><span class="arr">→</span><span class="to">調高</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="r6" aria-label="解鎖後才能開尾門 已改">
+  <div class="body"><label for="r6" class="t">解鎖後才能開尾門</label>
+  <div class="opt">Open tailgate after unlock only · <code>BDC_BODY3</code></div>
+  <div class="why">防盜：車鎖著時別人按尾門把手打不開</div></div>
+  <div class="chg"><span class="now">關</span><span class="arr">→</span><span class="to">開</span></div>
+</li>
+  </ul>
+
+  <h2 id="fun">想玩可以改的</h2>
+  <ul class="list">
+<li class="item">
+  <input type="checkbox" id="f1" aria-label="運動顯示數值 已改">
+  <div class="body"><label for="f1" class="t">運動顯示數值</label>
+  <div class="opt">Sport displays values · <code>HU_MGU</code></div>
+  <div class="why">iDrive 運動顯示畫面會顯示動力、扭力數值</div></div>
+  <div class="chg"><span class="now">目前 關</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="f2" aria-label="準備行駛音效 已改">
+  <div class="body"><label for="f2" class="t">準備行駛音效</label>
+  <div class="opt">Ready-to-drive sound · <code>BDC_BODY3</code></div>
+  <div class="why">發動時有一段提示音</div></div>
+  <div class="chg"><span class="now">目前 關</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="f3" aria-label="開機動畫 已改">
+  <div class="body"><label for="f3" class="t">開機動畫</label>
+  <div class="opt">Start animation · <code>HU_MGU</code></div>
+  <div class="why">可改成 M 版本</div></div>
+  <div class="chg"><span class="now">目前 Default</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="f4" aria-label="引擎聲浪選單 已改">
+  <div class="body"><label for="f4" class="t">引擎聲浪選單</label>
+  <div class="opt">Engine sound menu · <code>HU_MGU</code></div>
+  <div class="why">主動聲浪 Active Sound Design 也是關的，開了效果可能有限</div></div>
+  <div class="chg"><span class="now">目前 關</span></div>
+</li>
+<li class="item">
+  <input type="checkbox" id="f5" aria-label="自動上鎖時間 已改">
+  <div class="body"><label for="f5" class="t">自動上鎖時間</label>
+  <div class="opt">Time until automatic lock · <code>BDC_BODY3</code></div>
+  <div class="why">解鎖後沒開門，多久自動再上鎖</div></div>
+  <div class="chg"><span class="now">目前 2 分鐘</span></div>
+</li>
+  </ul>
+
+  <h2 id="skip">不建議或不用動</h2>
+  <ul class="plain">
+    <li><b>安全帶提醒</b>：安全考量，不建議改。</li>
+    <li><b>xView 顯示</b>：顯示車身傾斜角度，320i 後輪驅動用處不大。</li>
+    <li><b>頭燈模組 FLM2（左／右）</b>：只有 Expert 模式的原始參數，沒有一般選項，不要碰。</li>
+    <li><b>Active Sound Design Plus</b>：標明只適用 M3／M4。</li>
+    <li><b>胎壓小工具</b>：打開會讓 iDrive 的轉速表／功率錶選項消失，已改回。</li>
+    <li>煞車力道顯示、霧燈、座椅加熱溫度、防盜警報等，目前設定都合理。</li>
+  </ul>
+
+  <h2 id="all">各模組目前設定</h2>
+  <div class="legend">
+    <span><span class="b done">已改</span> 已經 coding 過</span>
+    <span><span class="b rec">推薦</span> 建議改</span>
+    <span><span class="b fun">想玩可改</span></span>
+    <span><span class="b chk">確認一下</span></span>
+    <span><span class="b no">不建議</span></span>
+  </div>
+<details>
+  <summary><span>安全氣囊 / 雷達 / 倒車鏡頭</span><code>ACSM_5</code><span class="n">7 項</span></summary>
+  <table><tbody><tr><td><div class="zh">前進多遠後自動關閉 PDC 雷達畫面</div><div class="opt">PDC/Top View distance switch-off threshold</div></td><td class="val">50 m</td></tr><tr><td><div class="zh">超過多少車速自動關閉 PDC 畫面</div><div class="opt">PDC/Top View speed switch-off threshold</div></td><td class="val">35 km/h</td></tr><tr><td><div class="zh">前進多遠後自動關閉倒車鏡頭</div><div class="opt">Rear view camera distance switch-off threshold</div></td><td class="val">10 m</td></tr><tr><td><div class="zh">超過多少車速自動關閉倒車鏡頭<span class="b rec">推薦</span></div><div class="opt">Rear view camera speed switch-off threshold</div></td><td class="val">14 km/h</td></tr><tr><td><div class="zh">安全帶未繫提醒聲<span class="b no">不建議</span></div><div class="opt">Seat belt reminder driver / passenger seat</div></td><td class="val">未設定</td></tr><tr><td><div class="zh">安全帶未繫儀表燈號<span class="b no">不建議</span></div><div class="opt">Seat belt indicator driver / passenger seat</div></td><td class="val">開</td></tr><tr><td><div class="zh">發動後的安全帶提醒</div><div class="opt">Initial seat belt reminder after start</div></td><td class="val">關</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>空調</span><code>IHKA_PRO2</code><span class="n">4 項</span></summary>
+  <table><tbody><tr><td><div class="zh">記住內外循環<span class="b done">已改</span></div><div class="opt">Air circulation setting memory</div></td><td class="val">開</td></tr><tr><td><div class="zh">自動內循環</div><div class="opt">Automatic Air Recirculation</div></td><td class="val">開</td></tr><tr><td><div class="zh">按內循環時自動開 AC</div><div class="opt">AC on in air recirculation mode</div></td><td class="val">開</td></tr><tr><td><div class="zh">AUTO 切手動時沿用 AUTO 設定</div><div class="opt">Apply AUTO settings to manual mode</div></td><td class="val">關</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>車身模組</span><code>BDC_BODY3</code><span class="n">27 項</span></summary>
+  <table><tbody><tr><td><div class="zh">氛圍燈色彩表（Expert 模式）<span class="b done">已改</span></div><div class="opt">Ambient lighting</div></td><td class="val">已改</td></tr><tr><td><div class="zh">準備行駛提示音<span class="b fun">想玩可改</span></div><div class="opt">Ready-to-drive sound</div></td><td class="val">關</td></tr><tr><td><div class="zh">急煞時煞車燈閃爍的觸發車速</div><div class="opt">Brake Force Display activation speed</div></td><td class="val">50 km/h</td></tr><tr><td><div class="zh">急煞時煞車燈閃爍的觸發力道</div><div class="opt">Brake Force Display activation brake force</div></td><td class="val">中等 7 m/s²</td></tr><tr><td><div class="zh">尾燈當日行燈<span class="b rec">推薦</span></div><div class="opt">Daytime running light tail lights</div></td><td class="val">關</td></tr><tr><td><div class="zh">引擎沒熄火就鎖車時按喇叭提醒</div><div class="opt">Horn signal when locking the car with engine running</div></td><td class="val">開</td></tr><tr><td><div class="zh">解鎖後沒開門自動再上鎖的時間<span class="b fun">想玩可改</span></div><div class="opt">Time until automatic lock</div></td><td class="val">2 分鐘</td></tr><tr><td><div class="zh">開車門時中斷車窗升降</div><div class="opt">Window lifter interruption when opening a door</div></td><td class="val">開</td></tr><tr><td><div class="zh">速限警示</div><div class="opt">Speed Limit Warning</div></td><td class="val">開</td></tr><tr><td><div class="zh">變換車道輔助<span class="b done">已改</span></div><div class="opt">Lane Change Assistant (1 of 3)</div></td><td class="val">開</td></tr><tr><td><div class="zh">開機預設駕駛模式</div><div class="opt">Default driving mode</div></td><td class="val">COMFORT</td></tr><tr><td><div class="zh">加入 SPORT+ / COMFORT+ 模式</div><div class="opt">SPORT+ / COMFORT+ driving mode (1 of 2)</div></td><td class="val">未設定</td></tr><tr><td><div class="zh">雨量／光線感應器靈敏度</div><div class="opt">Rain-light-sensor sensitivity</div></td><td class="val">Sensitive</td></tr><tr><td><div class="zh">緊急煞車後自動開危險警示燈</div><div class="opt">Hazard warning signal after emergency braking</div></td><td class="val">開</td></tr><tr><td><div class="zh">開遠燈時自動關霧燈</div><div class="opt">Fog lights off with high beam</div></td><td class="val">關</td></tr><tr><td><div class="zh">霧燈可搭配定位燈開</div><div class="opt">Fog lights with parking lights</div></td><td class="val">開</td></tr><tr><td><div class="zh">允許完全關閉外部燈光</div><div class="opt">Exterior lighting switch-off allowed</div></td><td class="val">關</td></tr><tr><td><div class="zh">自動大燈控制</div><div class="opt">Automatic light control</div></td><td class="val">A 檔作用</td></tr><tr><td><div class="zh">倒車後視鏡下翻與角度</div><div class="opt">Automatic mirror tilt / value</div></td><td class="val">開 / 63%</td></tr><tr><td><div class="zh">長按解鎖／鎖車展開／收後視鏡</div><div class="opt">Unfold / Fold mirrors with convenient opening / closing</div></td><td class="val">開</td></tr><tr><td><div class="zh">上車自動開方向盤加熱</div><div class="opt">Steering wheel heating automatic activation (2 of 2)</div></td><td class="val">關</td></tr><tr><td><div class="zh">座椅、椅背加熱各段溫度</div><div class="opt">Front / rear seat &amp; backrest temperature levels</div></td><td class="val">32–47 °C</td></tr><tr><td><div class="zh">上車自動開座椅加熱</div><div class="opt">Seat heating automatic activation (2 of 2)</div></td><td class="val">關</td></tr><tr><td><div class="zh">記住方向盤加熱設定的時間</div><div class="opt">Steering wheel heating memory</div></td><td class="val">15 分鐘</td></tr><tr><td><div class="zh">尾門開啟延遲</div><div class="opt">Boot lid opening delay</div></td><td class="val">0.5 秒</td></tr><tr><td><div class="zh">解鎖後才能開尾門<span class="b rec">推薦</span></div><div class="opt">Open tailgate after unlock only</div></td><td class="val">關</td></tr><tr><td><div class="zh">迎賓燈只在天黑時亮<span class="b rec">推薦</span></div><div class="opt">Welcome Light in darkness only</div></td><td class="val">關</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>引擎</span><code>DME</code><span class="n">3 項</span></summary>
+  <table><tbody><tr><td><div class="zh">怠速熄火記住上次設定<span class="b done">已改</span></div><div class="opt">Auto Start Stop function memory</div></td><td class="val">開</td></tr><tr><td><div class="zh">怠速熄火功能</div><div class="opt">Auto Start Stop function</div></td><td class="val">開</td></tr><tr><td><div class="zh">電瓶容量與類型（換電瓶時才改）</div><div class="opt">Battery capacity / type</div></td><td class="val">80 Ah / AGM</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>頭燈模組左／右</span><code>FLM2</code><span class="n">1 項</span></summary>
+  <table><tbody><tr><td><div class="zh">只有 Expert 模式的原始參數，沒有一般選項<span class="b no">不建議</span></div><div class="opt">3000 System … 3014 Thermomanagement</div></td><td class="val">—</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>iDrive 主機</span><code>HU_MGU</code><span class="n">23 項</span></summary>
+  <table><tbody><tr><td><div class="zh">iDrive 裡的鎖車確認音開關</div><div class="opt">Checkbox acoustical lock confirmation</div></td><td class="val">開</td></tr><tr><td><div class="zh">開機最大音量<span class="b done">已改</span></div><div class="opt">Maximum volume at startup</div></td><td class="val">25%</td></tr><tr><td><div class="zh">B&amp;W 音響設定（沒有 B&amp;W 不用動）</div><div class="opt">Bowers &amp; Wilkins sound settings</div></td><td class="val">未設定</td></tr><tr><td><div class="zh">iDrive 裡的日行燈開關</div><div class="opt">Checkbox daytime running light</div></td><td class="val">開</td></tr><tr><td><div class="zh">開機動畫（可選 M 版本）<span class="b fun">想玩可改</span></div><div class="opt">Start animation</div></td><td class="val">Default</td></tr><tr><td><div class="zh">音量彈出視窗</div><div class="opt">Volume popup</div></td><td class="val">開</td></tr><tr><td><div class="zh">胎壓顯示</div><div class="opt">Tire pressure control</div></td><td class="val">顯示溫度與胎壓</td></tr><tr><td><div class="zh">專輯封面</div><div class="opt">Cover Artwork</div></td><td class="val">開</td></tr><tr><td><div class="zh">車身傾斜角度顯示（後驅用處不大）<span class="b no">不建議</span></div><div class="opt">xView display</div></td><td class="val">關</td></tr><tr><td><div class="zh">引擎聲浪選單<span class="b fun">想玩可改</span></div><div class="opt">Engine sound menu</div></td><td class="val">關</td></tr><tr><td><div class="zh">胎壓小工具（打開會讓轉速表／功率錶選項消失）<span class="b no">不建議</span></div><div class="opt">Tire widget</div></td><td class="val">關</td></tr><tr><td><div class="zh">起步後自動上鎖</div><div class="opt">Lock after pulling away</div></td><td class="val">開</td></tr><tr><td><div class="zh">鎖車自動關天窗</div><div class="opt">Close roof automatically (2 of 2)</div></td><td class="val">開</td></tr><tr><td><div class="zh">變換車道輔助<span class="b done">已改</span></div><div class="opt">Lane Change Assistant (2 of 3)</div></td><td class="val">開</td></tr><tr><td><div class="zh">加入 SPORT+ / COMFORT+ 模式</div><div class="opt">SPORT+ / COMFORT+ driving mode (2 of 2)</div></td><td class="val">開</td></tr><tr><td><div class="zh">方向燈輕撥閃 5 次<span class="b done">已改</span></div><div class="opt">One-touch turn signal 5 times</div></td><td class="val">開</td></tr><tr><td><div class="zh">上車自動開座椅、方向盤加熱</div><div class="opt">Seat / steering wheel heating automatic activation (1 of 2)</div></td><td class="val">關</td></tr><tr><td><div class="zh">運動顯示畫面的動力、扭力數值<span class="b fun">想玩可改</span></div><div class="opt">Sport displays values</div></td><td class="val">關</td></tr><tr><td><div class="zh">G 值表最大值</div><div class="opt">G-Meter maximum value</div></td><td class="val">1.2 g</td></tr><tr><td><div class="zh">USB 播放影片</div><div class="opt">Video via USB</div></td><td class="val">開</td></tr><tr><td><div class="zh">行進間看影片（開車時別讓駕駛分心）</div><div class="opt">Video in motion</div></td><td class="val">開</td></tr><tr><td><div class="zh">開機免責聲明畫面</div><div class="opt">Warning at startup</div></td><td class="val">關</td></tr><tr><td><div class="zh">攝影機、夜視警告畫面</div><div class="opt">Camera warning / Night vision warning</div></td><td class="val">未設定</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>儀表</span><code>DKOMBI4</code><span class="n">8 項</span></summary>
+  <table><tbody><tr><td><div class="zh">儀表版面<span class="b done">已改</span></div><div class="opt">Layout</div></td><td class="val">M Performance up to 160 mph</td></tr><tr><td><div class="zh">柴油車 Logo</div><div class="opt">Diesel logo</div></td><td class="val">關</td></tr><tr><td><div class="zh">油耗顯示最大值</div><div class="opt">Fuel consumption display maximum value</div></td><td class="val">20 l/100km</td></tr><tr><td><div class="zh">數位時速更新率</div><div class="opt">Refresh rate digital speed</div></td><td class="val">每秒 2 次</td></tr><tr><td><div class="zh">轉速紅線</div><div class="opt">Redline Tachometer</div></td><td class="val">6,500 RPM</td></tr><tr><td><div class="zh">儀表 Logo（你的車是 320i，確認是否刻意選的）<span class="b chk">確認一下</span></div><div class="opt">Logo</div></td><td class="val">M3</td></tr><tr><td><div class="zh">輔助駕駛 3D 畫面</div><div class="opt">Assisted Driving View</div></td><td class="val">開</td></tr><tr><td><div class="zh">低油量警告門檻</div><div class="opt">Low fuel warning 1 / 2</div></td><td class="val">50 / 90 km</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>選配系統</span><code>SAS2</code><span class="n">1 項</span></summary>
+  <table><tbody><tr><td><div class="zh">變換車道輔助<span class="b done">已改</span></div><div class="opt">Lane Change Assistant (3 of 3)</div></td><td class="val">開</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>音效模組</span><code>RAM</code><span class="n">5 項</span></summary>
+  <table><tbody><tr><td><div class="zh">停車模式的行人警示音</div><div class="opt">Acoustic pedestrian protection in parking mode</div></td><td class="val">開</td></tr><tr><td><div class="zh">主動引擎聲浪</div><div class="opt">Active Sound Design</div></td><td class="val">關</td></tr><tr><td><div class="zh">Active Sound Design Plus，標明只給 M3／M4<span class="b no">不建議</span></div><div class="opt">Startup / Burbles / Downshift / Load / Upshift sound</div></td><td class="val">關</td></tr><tr><td><div class="zh">提示音風格</div><div class="opt">Signal tones</div></td><td class="val">BMW</td></tr><tr><td><div class="zh">準備行駛音效類型</div><div class="opt">Ready-to-drive sound type</div></td><td class="val">Default</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>車頂功能中心</span><code>FZD_35</code><span class="n">6 項</span></summary>
+  <table><tbody><tr><td><div class="zh">鎖車／解鎖確認音</div><div class="opt">Acoustical lock/unlock confirmation</div></td><td class="val">開</td></tr><tr><td><div class="zh">確認音音量、頻率、長度</div><div class="opt">Confirmation sound volume / frequency / duration</div></td><td class="val">Normal</td></tr><tr><td><div class="zh">防盜警報聲</div><div class="opt">Alarm sound</div></td><td class="val">Alarm sound USA</td></tr><tr><td><div class="zh">車內移動偵測</div><div class="opt">Interior motion detection</div></td><td class="val">開</td></tr><tr><td><div class="zh">OBD 防盜警報</div><div class="opt">OBD alarm</div></td><td class="val">開</td></tr><tr><td><div class="zh">鎖車自動關天窗</div><div class="opt">Close roof automatically (1 of 2)</div></td><td class="val">開（關閉）</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>駕駛座椅模組</span><code>CFAS_S15</code><span class="n">1 項</span></summary>
+  <table><tbody><tr><td><div class="zh">記住座椅加熱設定的時間</div><div class="opt">Seat heating/cooling setting memory</div></td><td class="val">15 分鐘</td></tr></tbody></table>
+</details>
+<details>
+  <summary><span>電動尾門</span><code>HKFM2</code><span class="n">5 項</span></summary>
+  <table><tbody><tr><td><div class="zh">車內尾門按鈕的動作</div><div class="opt">Tailgate function when pushing / pulling the button in the interior</div></td><td class="val">開 / 關</td></tr><tr><td><div class="zh">車內按鈕關尾門不用長按<span class="b rec">推薦</span></div><div class="opt">Close tailgate with button in the interior without long press</div></td><td class="val">未設定</td></tr><tr><td><div class="zh">鑰匙遙控尾門</div><div class="opt">Tailgate function remote control</div></td><td class="val">開與關</td></tr><tr><td><div class="zh">遙控關尾門不用長按<span class="b rec">推薦</span></div><div class="opt">Close tailgate with the remote control without long press</div></td><td class="val">關</td></tr><tr><td><div class="zh">關尾門時的警示音</div><div class="opt">Warning sound when closing the tailgate (remote / interior button)</div></td><td class="val">關</td></tr></tbody></table>
+</details>
+
+  <footer>依 2026-12-14 BimmerCode 連車錄影整理（I-level 07/2024）。「未設定」是 BimmerCode 顯示的 Unassigned value，代表目前的值不在選項清單裡。非 BMW 官方，coding 風險自負、僅限自己的車。</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, l=document.getElementById('t-light'), d=document.getElementById('t-dark');
+  function set(t){root.setAttribute('data-theme',t);l.setAttribute('aria-pressed',t==='light');d.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('bmw.theme',t)}catch(e){}}
+  l.onclick=function(){set('light')};d.onclick=function(){set('dark')};
+  var t='light';try{t=localStorage.getItem('bmw.theme')||'light'}catch(e){}set(t);
+  document.querySelectorAll('li.item input[type=checkbox]').forEach(function(b){
+    try{if(localStorage.getItem('scan1214.'+b.id)==='1')b.checked=true}catch(e){}
+    b.addEventListener('change',function(){try{localStorage.setItem('scan1214.'+b.id,b.checked?'1':'0')}catch(e){}});
+  });
+})();
+</script>
+</body>
+</html>
